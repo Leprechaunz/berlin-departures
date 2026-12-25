@@ -6,8 +6,8 @@ import Toybox.Test;
 function testFavorites(logger as Logger) as Boolean {
     var before = Favorites.load();
     Application.Storage.deleteValue(Favorites.KEY);
-    var alex = ["900100003", "S+U Alexanderplatz Bhf (Berlin)", "138 m", 52.5215, 13.4113];
-    var noId = [null, "Berlin Alexanderplatz", "169 m", 52.5232, 13.4145];
+    var alex = new Stop("900100003", "S+U Alexanderplatz Bhf (Berlin)", "138 m", 52.5215, 13.4113);
+    var noId = new Stop(null, "Berlin Alexanderplatz", "169 m", 52.5232, 13.4145);
 
     Test.assertEqual(Favorites.load().size(), 0);
     Test.assert(Favorites.toggle(alex));
@@ -15,12 +15,12 @@ function testFavorites(logger as Logger) as Boolean {
     Test.assert(Favorites.contains(alex));
     Test.assert(Favorites.contains(noId));
     Test.assertEqual(Favorites.load().size(), 2);
-    Test.assert(Favorites.load()[0][2] == null); // the old distance is not saved
+    Test.assert(Favorites.load()[0].note == null); // the old distance is not saved
     Test.assert(!Favorites.toggle(alex));
     Test.assert(!Favorites.contains(alex));
     Test.assert(Favorites.contains(noId));
 
-    Application.Storage.setValue(Favorites.KEY, before);
+    Favorites.save(before);
     return true;
 }
 
@@ -28,8 +28,8 @@ function testFavorites(logger as Logger) as Boolean {
 function testFavoritesMenuFollowsChanges(logger as Logger) as Boolean {
     var before = Favorites.load();
     Application.Storage.deleteValue(Favorites.KEY);
-    var a = ["900000001", "A", null, 52.5, 13.4];
-    var b = ["900000002", "B", null, 52.5, 13.4];
+    var a = new Stop("900000001", "A", null, 52.5, 13.4);
+    var b = new Stop("900000002", "B", null, 52.5, 13.4);
     Favorites.toggle(a);
     var menu = Favorites.createMenu();
     Favorites.toggle(b);
@@ -42,6 +42,6 @@ function testFavoritesMenuFollowsChanges(logger as Logger) as Boolean {
     Test.assert(menu.getItem(2) == null);
 
     Favorites.menu = null;
-    Application.Storage.setValue(Favorites.KEY, before);
+    Favorites.save(before);
     return true;
 }

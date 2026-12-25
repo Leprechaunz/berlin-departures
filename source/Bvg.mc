@@ -1,95 +1,78 @@
-import Toybox.Communications;
 import Toybox.Lang;
-import Toybox.Time;
 
-// Access to the public BVG API: https://v6.bvg.transport.rest
+// Main data source, the public BVG API: https://v6.bvg.transport.rest
 module Bvg {
     const BASE_URL = "https://v6.bvg.transport.rest";
 
-    function request(path, params, callback) {
+    function request(client as HttpClient, path as String, params as Dictionary, callback) as Void {
         params.put("pretty", "false"); // makes responses about 3x smaller
-        Communications.makeWebRequest(BASE_URL + path, params, {
-            :method => Communications.HTTP_REQUEST_METHOD_GET,
-            :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+        client.get(BASE_URL + path, params, {}, callback);
+    }
+
+    // Answers with a top-level array, see StopsLoader
+    function requestNearby(client as HttpClient, lat, lon, callback) as Void {
+        request(client, "/locations/nearby", {
+            "latitude" => lat.format("%.4f"),
+            "longitude" => lon.format("%.4f"),
+            "results" => "8",
+            "poi" => "false",
+            "linesOfStops" => "false"
         }, callback);
     }
 
-    // Answers must be ignored once their screen is closed: showing them would
-    // replace whatever screen the user went back to.
-    function isObsolete(visible, code) {
-        return !visible || code == Communications.REQUEST_CANCELLED;
+    function requestReachable(client as HttpClient, lat, lon, minutes as Number, callback) as Void {
+        request(client, "/stops/reachable-from", {
+            "latitude" => lat.format("%.4f"),
+            "longitude" => lon.format("%.4f"),
+            "address" => "here",
+            "maxDuration" => minutes.toString(),
+            "maxTransfers" => "0"
+        }, callback);
     }
 
-    function isTooLarge(code) {
-        return code == Communications.NETWORK_RESPONSE_TOO_LARGE
-            || code == Communications.NETWORK_RESPONSE_OUT_OF_MEMORY;
+    function requestDepartures(client as HttpClient, stopId as String, results as Number, callback) as Void {
+        request(client, "/stops/" + stopId + "/departures", {
+            "duration" => "60",
+            "results" => results.toString(),
+            "remarks" => "false"
+        }, callback);
     }
 
-    // True if the server is the problem, so that another server may help.
-    // Codes from -1 to -199 mean the connection between watch and phone.
-    function isServiceError(code) {
-        return code > 0 || code <= -200;
-    }
-
-    // Returns departures as [line, direction, Unix time or null if cancelled]
-    function parseDepartures(list) {
-        var result = [];
+    function parseNearby(list) as Array<Stop> {
+        var result = [] as Array<Stop>;
         for (var i = 0; i < list.size(); i++) {
-            var item = list[i];
-            result.add([
-                item["line"]["name"],
-                shortName(item["direction"] != null ? item["direction"] : ""),
-                item["when"] != null ? parseTime(item["when"]) : null
-            ]);
+            result.add(parseStop(list[i], list[i]["distance"] + " m"));
         }
         return result;
     }
 
-    // Returns a stop as [id, name, note, lat, lon]
-    function parseStop(stop, note) {
-        var location = stop["location"];
-        return [stop["id"], stop["name"], note, location["latitude"], location["longitude"]];
-    }
-
-    function errorText(code) {
-        if (code == Communications.BLE_CONNECTION_UNAVAILABLE) {
-            return "No phone";
-        }
-        // An outage arrives as 5xx, or as -400 because the error page is not JSON
-        if (code >= 500 || code == Communications.INVALID_HTTP_BODY_IN_NETWORK_RESPONSE) {
-            return "Service is down";
-        }
-        return "Error " + code;
-    }
-
-    // "S+U Alexanderplatz Bhf (Berlin)" -> "S+U Alexanderplatz Bhf"
-    function shortName(name) {
-        var suffixes = [" (Berlin)", "(Bln)"];
-        for (var i = 0; i < suffixes.size(); i++) {
-            var at = name.find(suffixes[i]);
-            if (at != null) {
-                name = name.substring(0, at)
-                    + name.substring(at + suffixes[i].length(), name.length());
+    // groups: stops grouped by walking time
+    function parseReachable(groups) as Array<Stop> {
+        var result = [] as Array<Stop>;
+        for (var i = 0; i < groups.size(); i++) {
+            var stops = groups[i]["stations"];
+            for (var j = 0; j < stops.size() && result.size() < 8; j++) {
+                result.add(parseStop(stops[j], groups[i]["duration"] + " min"));
             }
         }
-        return name;
+        return result;
     }
 
-    // "2026-12-25T17:19:00+01:00" -> Unix time in seconds
-    function parseTime(s) {
-        var utc = Time.Gregorian.moment({
-            :year => s.substring(0, 4).toNumber(),
-            :month => s.substring(5, 7).toNumber(),
-            :day => s.substring(8, 10).toNumber(),
-            :hour => s.substring(11, 13).toNumber(),
-            :minute => s.substring(14, 16).toNumber(),
-            :second => s.substring(17, 19).toNumber()
-        }).value();
-        if (s.length() < 25) {
-            return utc; // "Z" suffix
+    function parseStop(data, note as String) as Stop {
+        var location = data["location"];
+        return new Stop(data["id"], data["name"], note, location["latitude"], location["longitude"]);
+    }
+
+    function parseDepartures(list) as Array<Departure> {
+        var result = [] as Array<Departure>;
+        for (var i = 0; i < list.size(); i++) {
+            var item = list[i];
+            result.add(new Departure(
+                item["line"]["name"],
+                Format.shortName(item["direction"] != null ? item["direction"] : ""),
+                item["when"] != null ? Format.parseTime(item["when"]) : null
+            ));
         }
-        var offset = s.substring(20, 22).toNumber() * 3600
-            + s.substring(23, 25).toNumber() * 60;
-        return s.substring(19, 20).equals("-") ? utc + offset : utc - offset;
+        return result;
     }
 }

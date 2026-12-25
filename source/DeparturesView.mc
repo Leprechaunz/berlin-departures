@@ -1,4 +1,3 @@
-import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
@@ -11,134 +10,52 @@ class DeparturesView extends WatchUi.View {
     private const ROWS = 5;
     private const REFRESH_MS = 30000;
 
-    private var stop; // [id, name, note, lat, lon], id may be null
-    private var stopName;
-    private var departures = null; // array of [line, direction, Unix time or null if cancelled]
-    private var error = null;
-    // Answers of 15 KB were rejected in the simulator, these sizes stay near 10 KB
-    private var results = 8;
-    private var backupResults = 4;
-    private var firstPart = null; // first of two backup answers
-    private var fromBackup = false;
-    private var page = 0;
-    private var favorite;
-    private var showHint; // explain how to save, until the first favorite exists
-    private var loading = false;
-    private var visible = false;
-    private var timer;
+    private var stop as Stop;
+    private var stopName as String;
+    private var departures as Array<Departure>? = null;
+    private var fromBackup as Boolean = false;
+    private var error as String? = null;
+    private var page as Number = 0;
+    private var favorite as Boolean;
+    private var showHint as Boolean; // explain how to save, until the first favorite exists
+    private var loader as DeparturesLoader;
+    private var timer as Timer.Timer;
 
-    function initialize(stop) {
+    function initialize(stop as Stop) {
         View.initialize();
         self.stop = stop;
-        stopName = Bvg.shortName(stop[1]);
+        stopName = Format.shortName(stop.name);
         favorite = Favorites.contains(stop);
         showHint = Favorites.load().size() == 0;
+        loader = new DeparturesLoader(new HttpClient(), stop);
         timer = new Timer.Timer();
     }
 
     function onShow() as Void {
-        visible = true;
-        load();
+        loader.start(method(:show), method(:fail));
+        WatchUi.requestUpdate();
         timer.start(method(:load), REFRESH_MS, true);
     }
 
     function onHide() as Void {
-        visible = false;
         timer.stop();
-        Communications.cancelAllRequests();
-        loading = false;
+        loader.cancel();
     }
 
     function load() as Void {
         WatchUi.requestUpdate(); // keeps the minutes correct even when offline
-        if (loading) {
-            return;
-        }
-        loading = true;
-        if (stop[0] == null || Transitous.isActive()) {
-            firstPart = null;
-            requestBackup(null);
-        } else {
-            Bvg.request("/stops/" + stop[0] + "/departures", {
-                "duration" => "60",
-                "results" => results.toString(),
-                "remarks" => "false"
-            }, method(:onDepartures));
-        }
+        loader.load();
     }
 
-    private function requestBackup(cursor) {
-        var params = {
-            "center" => stop[3].format("%.5f") + "," + stop[4].format("%.5f"),
-            "radius" => "100",
-            "exactRadius" => "true",
-            "n" => backupResults.toString()
-        };
-        if (cursor != null) {
-            params.put("pageCursor", cursor);
-        }
-        loading = true;
-        Transitous.request("/v5/stoptimes", params, method(:onBackupDepartures));
-    }
-
-    function onDepartures(code, data) {
-        if (Bvg.isObsolete(visible, code)) {
-            return;
-        }
-        loading = false;
-        if (code == 200 && data instanceof Lang.Dictionary && data["departures"] != null) {
-            show(Bvg.parseDepartures(data["departures"]), false);
-        } else if (Bvg.isTooLarge(code) && results > 1) {
-            results = results / 2;
-            load();
-        } else if (Bvg.isServiceError(code)) {
-            Transitous.activate();
-            load();
-        } else {
-            fail(code);
-        }
-    }
-
-    function onBackupDepartures(code, data) {
-        if (Bvg.isObsolete(visible, code)) {
-            return;
-        }
-        loading = false;
-        if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
-            var list = data["stopTimes"];
-            if (firstPart != null) {
-                firstPart.addAll(list);
-                show(Transitous.parseDepartures(firstPart, stop[0]), true);
-            } else {
-                // One answer holds only a few departures, so load the next part too
-                firstPart = list;
-                if (departures == null || data["nextPageCursor"] == null) {
-                    show(Transitous.parseDepartures(list, stop[0]), true);
-                }
-                if (data["nextPageCursor"] != null) {
-                    requestBackup(data["nextPageCursor"]);
-                }
-            }
-        } else if (firstPart != null) {
-            show(Transitous.parseDepartures(firstPart, stop[0]), true);
-        } else if (Bvg.isTooLarge(code) && backupResults > 1) {
-            backupResults = backupResults / 2;
-            load();
-        } else {
-            Transitous.deactivate(); // the next reload starts with BVG again
-            fail(code);
-        }
-    }
-
-    private function show(departures, fromBackup) {
+    function show(departures as Array<Departure>, fromBackup as Boolean) as Void {
         self.departures = departures;
         self.fromBackup = fromBackup;
         error = null;
         WatchUi.requestUpdate();
     }
 
-    private function fail(code) {
-        error = Bvg.errorText(code);
+    function fail(message as String) as Void {
+        error = message;
         WatchUi.requestUpdate();
     }
 
@@ -208,11 +125,11 @@ class DeparturesView extends WatchUi.View {
     }
 
     // Loaded departures without those that have already left
-    private function upcoming(now) {
-        var result = [];
+    private function upcoming(now as Number) as Array<Departure> {
+        var result = [] as Array<Departure>;
         if (departures != null) {
             for (var i = 0; i < departures.size(); i++) {
-                var time = departures[i][2];
+                var time = departures[i].time;
                 if (time == null || time > now - 60) { // times are rounded to minutes
                     result.add(departures[i]);
                 }
@@ -225,7 +142,7 @@ class DeparturesView extends WatchUi.View {
         return list.size() == 0 ? 1 : (list.size() + ROWS - 1) / ROWS;
     }
 
-    private function drawRow(dc, y, departure, now) {
+    private function drawRow(dc as Dc, y as Number, departure as Departure, now as Number) {
         var font = Graphics.FONT_XTINY;
         var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
         var right = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -234,21 +151,21 @@ class DeparturesView extends WatchUi.View {
         var x2 = dc.getWidth() / 2 + half;
 
         var time = "X"; // cancelled
-        if (departure[2] != null) {
-            var minutes = (departure[2] - now) / 60;
+        if (departure.time != null) {
+            var minutes = (departure.time - now) / 60;
             time = minutes <= 0 ? "now" : minutes + "'";
         }
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x1, y, font, departure[0], left);
-        dc.setColor(departure[2] == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
+        dc.drawText(x1, y, font, departure.line, left);
+        dc.setColor(departure.time == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(x2, y, font, time, right);
 
-        var textX = x1 + dc.getTextWidthInPixels(departure[0], font) + 8;
+        var textX = x1 + dc.getTextWidthInPixels(departure.line, font) + 8;
         var room = x2 - dc.getTextWidthInPixels(time, font) - 8 - textX;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(textX, y, font, fit(dc, departure[1], room), left);
+        dc.drawText(textX, y, font, fit(dc, departure.direction, room), left);
     }
 
     // Half of the usable width of the round screen at height y

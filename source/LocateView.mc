@@ -1,11 +1,9 @@
-import Toybox.Communications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Position;
-import Toybox.System;
 import Toybox.WatchUi;
 
-// Finds the position, loads nearby stops, then replaces itself with the stop menu.
+// Finds the position, then replaces itself with a menu of nearby stops.
 class LocateView extends WatchUi.View {
     enum {
         LOCATING,
@@ -13,31 +11,28 @@ class LocateView extends WatchUi.View {
         FAILED
     }
 
-    private var state = LOCATING;
-    private var message = "";
-    private var lat = 0.0;
-    private var lon = 0.0;
-    private var walkMinutes = 5;
-    private var requestedAt = 0;
-    private var visible = false;
+    private var state as Number = LOCATING;
+    private var message as String = "";
+    private var lat as Float or Double = 0.0;
+    private var lon as Float or Double = 0.0;
+    private var loader as StopsLoader;
 
     function initialize() {
         View.initialize();
+        loader = new StopsLoader(new HttpClient());
     }
 
     function onShow() as Void {
-        visible = true;
         if (state == LOCATING) {
             startGps();
         } else if (state == LOADING) {
-            requestStops(); // cancelled when the screen was hidden
+            loadStops(); // cancelled when the screen was hidden
         }
     }
 
     function onHide() as Void {
-        visible = false;
         stopGps();
-        Communications.cancelAllRequests();
+        loader.cancel();
     }
 
     // START button
@@ -84,152 +79,30 @@ class LocateView extends WatchUi.View {
         lat = degrees[0];
         lon = degrees[1];
         state = LOADING;
-        requestStops();
+        loadStops();
         WatchUi.requestUpdate();
         return true;
     }
 
-    private function requestStops() {
-        walkMinutes = 5;
-        if (Transitous.isActive()) {
-            requestBackup();
-        } else {
-            requestedAt = System.getTimer();
-            Bvg.request("/locations/nearby", {
-                "latitude" => lat.format("%.4f"),
-                "longitude" => lon.format("%.4f"),
-                "results" => "8",
-                "poi" => "false",
-                "linesOfStops" => "false"
-            }, method(:onNearby));
-        }
+    private function loadStops() as Void {
+        loader.start(lat, lon, method(:showStops), method(:fail));
     }
 
-    // This endpoint returns a top-level JSON array. Garmin only promises support
-    // for top-level objects, so a watch may answer -400 here. In that case we ask
-    // another endpoint, which wraps the stops in an object.
-    function onNearby(code, data) {
-        if (Bvg.isObsolete(visible, code)) {
-            return;
-        }
-        if (code == 200 && data instanceof Lang.Array) {
-            var items = [];
-            for (var i = 0; i < data.size(); i++) {
-                items.add(Bvg.parseStop(data[i], data[i]["distance"] + " m"));
-            }
-            showStops(items);
-        } else if (code == 200 || Bvg.isTooLarge(code)
-            || (code == -400 && System.getTimer() - requestedAt < 7000)) {
-            // During an outage -400 comes only after about 10 seconds
-            requestReachable();
-        } else {
-            useBackup(code);
-        }
-    }
-
-    private function requestReachable() {
-        Bvg.request("/stops/reachable-from", {
-            "latitude" => lat.format("%.4f"),
-            "longitude" => lon.format("%.4f"),
-            "address" => "here",
-            "maxDuration" => walkMinutes.toString(),
-            "maxTransfers" => "0"
-        }, method(:onReachable));
-    }
-
-    function onReachable(code, data) {
-        if (Bvg.isObsolete(visible, code)) {
-            return;
-        }
-        if (code == 200 && data instanceof Lang.Dictionary && data["reachable"] != null) {
-            var items = [];
-            var groups = data["reachable"];
-            for (var i = 0; i < groups.size(); i++) {
-                var stops = groups[i]["stations"];
-                for (var j = 0; j < stops.size() && items.size() < 8; j++) {
-                    items.add(Bvg.parseStop(stops[j], groups[i]["duration"] + " min"));
-                }
-            }
-            showStops(items);
-        } else if (code == 502 && walkMinutes == 5) {
-            // The API answers 502 when nothing is reachable in that time
-            walkMinutes = 10;
-            requestReachable();
-        } else {
-            useBackup(code);
-        }
-    }
-
-    private function useBackup(code) {
-        if (Bvg.isServiceError(code)) {
-            Transitous.activate();
-            requestBackup();
-        } else {
-            fail(Bvg.errorText(code));
-        }
-    }
-
-    private function requestBackup() {
-        Transitous.request("/v1/reverse-geocode", {
-            "place" => lat.format("%.4f") + "," + lon.format("%.4f"),
-            "type" => "STOP"
-        }, method(:onBackupStops));
-    }
-
-    // Again a top-level array. If the watch rejects it, collect the stops from
-    // the departures around us, which come in an object.
-    function onBackupStops(code, data) {
-        if (Bvg.isObsolete(visible, code)) {
-            return;
-        }
-        if (code == 200 && data instanceof Lang.Array) {
-            showStops(Transitous.parseStops(data, lat, lon));
-        } else if (code == 200 || code == -400) {
-            Transitous.request("/v5/stoptimes", {
-                "center" => lat.format("%.4f") + "," + lon.format("%.4f"),
-                "radius" => "500",
-                "n" => "4"
-            }, method(:onBackupDepartures));
-        } else {
-            failBackup(code);
-        }
-    }
-
-    function onBackupDepartures(code, data) {
-        if (Bvg.isObsolete(visible, code)) {
-            return;
-        }
-        if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
-            var places = [];
-            for (var i = 0; i < data["stopTimes"].size(); i++) {
-                places.add(data["stopTimes"][i]["place"]);
-            }
-            showStops(Transitous.parseStops(places, lat, lon));
-        } else {
-            failBackup(code);
-        }
-    }
-
-    private function failBackup(code) {
-        Transitous.deactivate(); // the next attempt starts with BVG again
-        fail(Bvg.errorText(code));
-    }
-
-    private function showStops(items) {
-        if (items.size() == 0) {
+    function showStops(stops as Array<Stop>) as Void {
+        if (stops.size() == 0) {
             fail("No stops nearby");
             return;
         }
         var menu = new WatchUi.Menu2({:title => "Stops"});
-        for (var i = 0; i < items.size(); i++) {
-            menu.addItem(Favorites.stopItem(items[i]));
+        for (var i = 0; i < stops.size(); i++) {
+            menu.addItem(Favorites.stopItem(stops[i]));
         }
         menu.addItem(new WatchUi.MenuItem("Search again",
             Transitous.isActive() ? "Data: transitous.org/sources" : null, "refresh", {}));
         WatchUi.switchToView(menu, new StopsDelegate(), WatchUi.SLIDE_LEFT);
     }
 
-    private function fail(message) {
+    function fail(message as String) as Void {
         state = FAILED;
         self.message = message;
         WatchUi.requestUpdate();
@@ -284,7 +157,7 @@ class StopsDelegate extends WatchUi.Menu2InputDelegate {
             var view = new LocateView();
             WatchUi.switchToView(view, new LocateDelegate(view), WatchUi.SLIDE_RIGHT);
         } else {
-            var view = new DeparturesView(stop);
+            var view = new DeparturesView(stop as Stop);
             WatchUi.pushView(view, new DeparturesDelegate(view), WatchUi.SLIDE_LEFT);
         }
     }

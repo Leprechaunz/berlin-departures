@@ -27,9 +27,9 @@ function testTransitousStopsAreUnique(logger as Logger) as Boolean {
         {"id" => "de-VBB_de:11000:900016250::1", "name" => "Hasenheide (Berlin)", "lat" => 52.4874, "lon" => 13.4210}
     ], 52.487, 13.425);
     Test.assertEqual(stops.size(), 2);
-    Test.assertEqual(stops[0][0], "900078101");
-    Test.assertEqual(stops[0][2], "0 m");
-    Test.assertEqual(stops[1][0], "900016250");
+    Test.assertEqual(stops[0].id, "900078101");
+    Test.assertEqual(stops[0].note, "0 m");
+    Test.assertEqual(stops[1].id, "900016250");
     return true;
 }
 
@@ -43,13 +43,13 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     ];
     var own = Transitous.parseDepartures(data, "900100003");
     Test.assertEqual(own.size(), 1);
-    Test.assertEqual(own[0][0], "RE2");
-    Test.assertEqual(own[0][1], "S+U Pankow");
-    Test.assertEqual(own[0][2], 1798215540);
+    Test.assertEqual(own[0].line, "RE2");
+    Test.assertEqual(own[0].direction, "S+U Pankow");
+    Test.assertEqual(own[0].time, 1798215540);
     // Unknown stop: keep everything found around it
     var all = Transitous.parseDepartures(data, null);
     Test.assertEqual(all.size(), 2);
-    Test.assert(all[1][2] == null); // cancelled
+    Test.assert(all[1].time == null); // cancelled
     return true;
 }
 
