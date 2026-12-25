@@ -151,7 +151,7 @@ function testFavoritesMenuFollowsChanges(logger as Logger) as Boolean {
     Test.assertEqual(menu.getItem(1).getLabel(), "Nearby stops");
     Test.assert(menu.getItem(2) == null);
 
-    Favorites._menu = null;
+    Favorites.menu = null;
     Application.Storage.setValue(Favorites.KEY, before);
     return true;
 }

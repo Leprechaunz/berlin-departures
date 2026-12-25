@@ -13,44 +13,44 @@ class LocateView extends WatchUi.View {
         FAILED
     }
 
-    private var _state = LOCATING;
-    private var _message = "";
-    private var _lat = 0.0;
-    private var _lon = 0.0;
-    private var _walkMinutes = 5;
-    private var _requestedAt = 0;
-    private var _visible = false;
+    private var state = LOCATING;
+    private var message = "";
+    private var lat = 0.0;
+    private var lon = 0.0;
+    private var walkMinutes = 5;
+    private var requestedAt = 0;
+    private var visible = false;
 
     function initialize() {
         View.initialize();
     }
 
     function onShow() as Void {
-        _visible = true;
-        if (_state == LOCATING) {
+        visible = true;
+        if (state == LOCATING) {
             startGps();
-        } else if (_state == LOADING) {
+        } else if (state == LOADING) {
             requestStops(); // cancelled when the screen was hidden
         }
     }
 
     function onHide() as Void {
-        _visible = false;
+        visible = false;
         stopGps();
         Communications.cancelAllRequests();
     }
 
     // START button
     function onStart() {
-        if (_state == LOCATING) {
+        if (state == LOCATING) {
             // Do not wait for a fresh fix (useful indoors)
             if (!usePosition(Position.getInfo().position)) {
-                _message = "No last position";
+                message = "No last position";
                 WatchUi.requestUpdate();
             }
-        } else if (_state == FAILED) {
-            _state = LOCATING;
-            _message = "";
+        } else if (state == FAILED) {
+            state = LOCATING;
+            message = "";
             startGps();
             WatchUi.requestUpdate();
         }
@@ -66,7 +66,7 @@ class LocateView extends WatchUi.View {
 
     function onPosition(info as Position.Info) as Void {
         var accuracy = info.accuracy;
-        if (_state == LOCATING && accuracy != null && accuracy >= Position.QUALITY_POOR) {
+        if (state == LOCATING && accuracy != null && accuracy >= Position.QUALITY_POOR) {
             usePosition(info.position);
         }
     }
@@ -81,23 +81,23 @@ class LocateView extends WatchUi.View {
             return false;
         }
         stopGps();
-        _lat = degrees[0];
-        _lon = degrees[1];
-        _state = LOADING;
+        lat = degrees[0];
+        lon = degrees[1];
+        state = LOADING;
         requestStops();
         WatchUi.requestUpdate();
         return true;
     }
 
     private function requestStops() {
-        _walkMinutes = 5;
+        walkMinutes = 5;
         if (Transitous.isActive()) {
             requestBackup();
         } else {
-            _requestedAt = System.getTimer();
+            requestedAt = System.getTimer();
             Bvg.request("/locations/nearby", {
-                "latitude" => _lat.format("%.4f"),
-                "longitude" => _lon.format("%.4f"),
+                "latitude" => lat.format("%.4f"),
+                "longitude" => lon.format("%.4f"),
                 "results" => "8",
                 "poi" => "false",
                 "linesOfStops" => "false"
@@ -109,7 +109,7 @@ class LocateView extends WatchUi.View {
     // for top-level objects, so a watch may answer -400 here. In that case we ask
     // another endpoint, which wraps the stops in an object.
     function onNearby(code, data) {
-        if (Bvg.isObsolete(_visible, code)) {
+        if (Bvg.isObsolete(visible, code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Array) {
@@ -119,7 +119,7 @@ class LocateView extends WatchUi.View {
             }
             showStops(items);
         } else if (code == 200 || Bvg.isTooLarge(code)
-            || (code == -400 && System.getTimer() - _requestedAt < 7000)) {
+            || (code == -400 && System.getTimer() - requestedAt < 7000)) {
             // During an outage -400 comes only after about 10 seconds
             requestReachable();
         } else {
@@ -129,16 +129,16 @@ class LocateView extends WatchUi.View {
 
     private function requestReachable() {
         Bvg.request("/stops/reachable-from", {
-            "latitude" => _lat.format("%.4f"),
-            "longitude" => _lon.format("%.4f"),
+            "latitude" => lat.format("%.4f"),
+            "longitude" => lon.format("%.4f"),
             "address" => "here",
-            "maxDuration" => _walkMinutes.toString(),
+            "maxDuration" => walkMinutes.toString(),
             "maxTransfers" => "0"
         }, method(:onReachable));
     }
 
     function onReachable(code, data) {
-        if (Bvg.isObsolete(_visible, code)) {
+        if (Bvg.isObsolete(visible, code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Dictionary && data["reachable"] != null) {
@@ -151,9 +151,9 @@ class LocateView extends WatchUi.View {
                 }
             }
             showStops(items);
-        } else if (code == 502 && _walkMinutes == 5) {
+        } else if (code == 502 && walkMinutes == 5) {
             // The API answers 502 when nothing is reachable in that time
-            _walkMinutes = 10;
+            walkMinutes = 10;
             requestReachable();
         } else {
             useBackup(code);
@@ -171,7 +171,7 @@ class LocateView extends WatchUi.View {
 
     private function requestBackup() {
         Transitous.request("/v1/reverse-geocode", {
-            "place" => _lat.format("%.4f") + "," + _lon.format("%.4f"),
+            "place" => lat.format("%.4f") + "," + lon.format("%.4f"),
             "type" => "STOP"
         }, method(:onBackupStops));
     }
@@ -179,14 +179,14 @@ class LocateView extends WatchUi.View {
     // Again a top-level array. If the watch rejects it, collect the stops from
     // the departures around us, which come in an object.
     function onBackupStops(code, data) {
-        if (Bvg.isObsolete(_visible, code)) {
+        if (Bvg.isObsolete(visible, code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Array) {
-            showStops(Transitous.parseStops(data, _lat, _lon));
+            showStops(Transitous.parseStops(data, lat, lon));
         } else if (code == 200 || code == -400) {
             Transitous.request("/v5/stoptimes", {
-                "center" => _lat.format("%.4f") + "," + _lon.format("%.4f"),
+                "center" => lat.format("%.4f") + "," + lon.format("%.4f"),
                 "radius" => "500",
                 "n" => "4"
             }, method(:onBackupDepartures));
@@ -196,7 +196,7 @@ class LocateView extends WatchUi.View {
     }
 
     function onBackupDepartures(code, data) {
-        if (Bvg.isObsolete(_visible, code)) {
+        if (Bvg.isObsolete(visible, code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
@@ -204,7 +204,7 @@ class LocateView extends WatchUi.View {
             for (var i = 0; i < data["stopTimes"].size(); i++) {
                 places.add(data["stopTimes"][i]["place"]);
             }
-            showStops(Transitous.parseStops(places, _lat, _lon));
+            showStops(Transitous.parseStops(places, lat, lon));
         } else {
             failBackup(code);
         }
@@ -230,22 +230,22 @@ class LocateView extends WatchUi.View {
     }
 
     private function fail(message) {
-        _state = FAILED;
-        _message = message;
+        state = FAILED;
+        self.message = message;
         WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Dc) as Void {
         var title = "Finding GPS...";
         var hint = "START: last position";
-        if (_state == LOADING) {
+        if (state == LOADING) {
             title = "Loading stops...";
             hint = "";
-        } else if (_state == FAILED) {
-            title = _message;
+        } else if (state == FAILED) {
+            title = message;
             hint = "START: retry";
-        } else if (!_message.equals("")) {
-            hint = _message;
+        } else if (!message.equals("")) {
+            hint = message;
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
@@ -260,15 +260,15 @@ class LocateView extends WatchUi.View {
 }
 
 class LocateDelegate extends WatchUi.BehaviorDelegate {
-    private var _view;
+    private var view;
 
     function initialize(view) {
         BehaviorDelegate.initialize();
-        _view = view;
+        self.view = view;
     }
 
     function onSelect() as Boolean {
-        _view.onStart();
+        view.onStart();
         return true;
     }
 }

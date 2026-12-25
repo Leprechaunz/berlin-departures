@@ -11,57 +11,57 @@ class DeparturesView extends WatchUi.View {
     private const ROWS = 5;
     private const REFRESH_MS = 30000;
 
-    private var _stop; // [id, name, note, lat, lon], id may be null
-    private var _stopName;
-    private var _departures = null; // array of [line, direction, Unix time or null if cancelled]
-    private var _error = null;
+    private var stop; // [id, name, note, lat, lon], id may be null
+    private var stopName;
+    private var departures = null; // array of [line, direction, Unix time or null if cancelled]
+    private var error = null;
     // Answers of 15 KB were rejected in the simulator, these sizes stay near 10 KB
-    private var _results = 8;
-    private var _backupResults = 4;
-    private var _firstPart = null; // first of two backup answers
-    private var _fromBackup = false;
-    private var _page = 0;
-    private var _favorite;
-    private var _showHint; // explain how to save, until the first favorite exists
-    private var _loading = false;
-    private var _visible = false;
-    private var _timer;
+    private var results = 8;
+    private var backupResults = 4;
+    private var firstPart = null; // first of two backup answers
+    private var fromBackup = false;
+    private var page = 0;
+    private var favorite;
+    private var showHint; // explain how to save, until the first favorite exists
+    private var loading = false;
+    private var visible = false;
+    private var timer;
 
     function initialize(stop) {
         View.initialize();
-        _stop = stop;
-        _stopName = Bvg.shortName(stop[1]);
-        _favorite = Favorites.contains(stop);
-        _showHint = Favorites.load().size() == 0;
-        _timer = new Timer.Timer();
+        self.stop = stop;
+        stopName = Bvg.shortName(stop[1]);
+        favorite = Favorites.contains(stop);
+        showHint = Favorites.load().size() == 0;
+        timer = new Timer.Timer();
     }
 
     function onShow() as Void {
-        _visible = true;
+        visible = true;
         load();
-        _timer.start(method(:load), REFRESH_MS, true);
+        timer.start(method(:load), REFRESH_MS, true);
     }
 
     function onHide() as Void {
-        _visible = false;
-        _timer.stop();
+        visible = false;
+        timer.stop();
         Communications.cancelAllRequests();
-        _loading = false;
+        loading = false;
     }
 
     function load() as Void {
         WatchUi.requestUpdate(); // keeps the minutes correct even when offline
-        if (_loading) {
+        if (loading) {
             return;
         }
-        _loading = true;
-        if (_stop[0] == null || Transitous.isActive()) {
-            _firstPart = null;
+        loading = true;
+        if (stop[0] == null || Transitous.isActive()) {
+            firstPart = null;
             requestBackup(null);
         } else {
-            Bvg.request("/stops/" + _stop[0] + "/departures", {
+            Bvg.request("/stops/" + stop[0] + "/departures", {
                 "duration" => "60",
-                "results" => _results.toString(),
+                "results" => results.toString(),
                 "remarks" => "false"
             }, method(:onDepartures));
         }
@@ -69,27 +69,27 @@ class DeparturesView extends WatchUi.View {
 
     private function requestBackup(cursor) {
         var params = {
-            "center" => _stop[3].format("%.5f") + "," + _stop[4].format("%.5f"),
+            "center" => stop[3].format("%.5f") + "," + stop[4].format("%.5f"),
             "radius" => "100",
             "exactRadius" => "true",
-            "n" => _backupResults.toString()
+            "n" => backupResults.toString()
         };
         if (cursor != null) {
             params.put("pageCursor", cursor);
         }
-        _loading = true;
+        loading = true;
         Transitous.request("/v5/stoptimes", params, method(:onBackupDepartures));
     }
 
     function onDepartures(code, data) {
-        if (Bvg.isObsolete(_visible, code)) {
+        if (Bvg.isObsolete(visible, code)) {
             return;
         }
-        _loading = false;
+        loading = false;
         if (code == 200 && data instanceof Lang.Dictionary && data["departures"] != null) {
             show(Bvg.parseDepartures(data["departures"]), false);
-        } else if (Bvg.isTooLarge(code) && _results > 1) {
-            _results = _results / 2;
+        } else if (Bvg.isTooLarge(code) && results > 1) {
+            results = results / 2;
             load();
         } else if (Bvg.isServiceError(code)) {
             Transitous.activate();
@@ -100,29 +100,29 @@ class DeparturesView extends WatchUi.View {
     }
 
     function onBackupDepartures(code, data) {
-        if (Bvg.isObsolete(_visible, code)) {
+        if (Bvg.isObsolete(visible, code)) {
             return;
         }
-        _loading = false;
+        loading = false;
         if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
             var list = data["stopTimes"];
-            if (_firstPart != null) {
-                _firstPart.addAll(list);
-                show(Transitous.parseDepartures(_firstPart, _stop[0]), true);
+            if (firstPart != null) {
+                firstPart.addAll(list);
+                show(Transitous.parseDepartures(firstPart, stop[0]), true);
             } else {
                 // One answer holds only a few departures, so load the next part too
-                _firstPart = list;
-                if (_departures == null || data["nextPageCursor"] == null) {
-                    show(Transitous.parseDepartures(list, _stop[0]), true);
+                firstPart = list;
+                if (departures == null || data["nextPageCursor"] == null) {
+                    show(Transitous.parseDepartures(list, stop[0]), true);
                 }
                 if (data["nextPageCursor"] != null) {
                     requestBackup(data["nextPageCursor"]);
                 }
             }
-        } else if (_firstPart != null) {
-            show(Transitous.parseDepartures(_firstPart, _stop[0]), true);
-        } else if (Bvg.isTooLarge(code) && _backupResults > 1) {
-            _backupResults = _backupResults / 2;
+        } else if (firstPart != null) {
+            show(Transitous.parseDepartures(firstPart, stop[0]), true);
+        } else if (Bvg.isTooLarge(code) && backupResults > 1) {
+            backupResults = backupResults / 2;
             load();
         } else {
             Transitous.deactivate(); // the next reload starts with BVG again
@@ -131,14 +131,14 @@ class DeparturesView extends WatchUi.View {
     }
 
     private function show(departures, fromBackup) {
-        _departures = departures;
-        _fromBackup = fromBackup;
-        _error = null;
+        self.departures = departures;
+        self.fromBackup = fromBackup;
+        error = null;
         WatchUi.requestUpdate();
     }
 
     private function fail(code) {
-        _error = Bvg.errorText(code);
+        error = Bvg.errorText(code);
         WatchUi.requestUpdate();
     }
 
@@ -151,37 +151,37 @@ class DeparturesView extends WatchUi.View {
 
         var titleY = height * 13 / 100;
         // Favorites have a yellow title
-        dc.setColor(_favorite ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
+        dc.setColor(favorite ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, titleY, Graphics.FONT_XTINY,
-            fit(dc, _stopName, 2 * halfWidth(dc, titleY)), center);
+            fit(dc, stopName, 2 * halfWidth(dc, titleY)), center);
 
         var now = Time.now().value();
-        var visible = upcoming(now);
-        var pages = pageCount(visible);
-        if (_page >= pages) {
-            _page = pages - 1; // the list got shorter after a reload
+        var shown = upcoming(now);
+        var pages = pageCount(shown);
+        if (page >= pages) {
+            page = pages - 1; // the list got shorter after a reload
         }
-        var first = _page * ROWS;
-        for (var i = first; i < visible.size() && i < first + ROWS; i++) {
-            drawRow(dc, height * (27 + 13 * (i - first)) / 100, visible[i], now);
+        var first = page * ROWS;
+        for (var i = first; i < shown.size() && i < first + ROWS; i++) {
+            drawRow(dc, height * (27 + 13 * (i - first)) / 100, shown[i], now);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        if (visible.size() == 0 && _error == null) {
+        if (shown.size() == 0 && error == null) {
             dc.drawText(cx, height / 2, Graphics.FONT_SMALL,
-                _departures == null ? "Loading..." : "No departures", center);
+                departures == null ? "Loading..." : "No departures", center);
         }
-        if (_error != null) {
+        if (error != null) {
             dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, visible.size() == 0 ? height / 2 : height * 91 / 100,
-                Graphics.FONT_XTINY, _error, center);
+            dc.drawText(cx, shown.size() == 0 ? height / 2 : height * 91 / 100,
+                Graphics.FONT_XTINY, error, center);
         } else {
-            var footer = _fromBackup ? "Transitous" : "";
+            var footer = fromBackup ? "Transitous" : "";
             if (pages > 1) {
-                footer += " " + (_page + 1) + "/" + pages;
+                footer += " " + (page + 1) + "/" + pages;
             }
-            if (_showHint && !_fromBackup && _page == 0) {
+            if (showHint && !fromBackup && page == 0) {
                 footer = "Hold UP: save";
             }
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
@@ -190,19 +190,19 @@ class DeparturesView extends WatchUi.View {
     }
 
     function toggleFavorite() {
-        _favorite = Favorites.toggle(_stop);
-        _showHint = false;
+        favorite = Favorites.toggle(stop);
+        showHint = false;
         if (WatchUi has :showToast) {
-            WatchUi.showToast(_favorite ? "Saved" : "Removed", null);
+            WatchUi.showToast(favorite ? "Saved" : "Removed", null);
         }
         WatchUi.requestUpdate();
     }
 
     // UP and DOWN buttons: step is -1 or 1
     function turnPage(step) {
-        var page = _page + step;
-        if (page >= 0 && page < pageCount(upcoming(Time.now().value()))) {
-            _page = page;
+        var newPage = page + step;
+        if (newPage >= 0 && newPage < pageCount(upcoming(Time.now().value()))) {
+            page = newPage;
             WatchUi.requestUpdate();
         }
     }
@@ -210,11 +210,11 @@ class DeparturesView extends WatchUi.View {
     // Loaded departures without those that have already left
     private function upcoming(now) {
         var result = [];
-        if (_departures != null) {
-            for (var i = 0; i < _departures.size(); i++) {
-                var time = _departures[i][2];
+        if (departures != null) {
+            for (var i = 0; i < departures.size(); i++) {
+                var time = departures[i][2];
                 if (time == null || time > now - 60) { // times are rounded to minutes
-                    result.add(_departures[i]);
+                    result.add(departures[i]);
                 }
             }
         }
@@ -271,34 +271,34 @@ class DeparturesView extends WatchUi.View {
 }
 
 class DeparturesDelegate extends WatchUi.BehaviorDelegate {
-    private var _view;
+    private var view;
 
     function initialize(view) {
         BehaviorDelegate.initialize();
-        _view = view;
+        self.view = view;
     }
 
     // START button: reload now
     function onSelect() as Boolean {
-        _view.load();
+        view.load();
         return true;
     }
 
     // Holding UP
     function onMenu() as Boolean {
-        _view.toggleFavorite();
+        view.toggleFavorite();
         return true;
     }
 
     // DOWN button
     function onNextPage() as Boolean {
-        _view.turnPage(1);
+        view.turnPage(1);
         return true;
     }
 
     // UP button
     function onPreviousPage() as Boolean {
-        _view.turnPage(-1);
+        view.turnPage(-1);
         return true;
     }
 }

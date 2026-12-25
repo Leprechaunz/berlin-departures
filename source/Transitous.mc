@@ -12,19 +12,19 @@ module Transitous {
     const USER_AGENT = "BerlinAbfahrt/0.1.0";
     const ACTIVE_SECONDS = 300;
 
-    var _activeUntil = 0;
+    var activeUntil = 0;
 
     // After a BVG failure use the backup for 5 minutes, then try BVG again
     function activate() {
-        _activeUntil = Time.now().value() + ACTIVE_SECONDS;
+        activeUntil = Time.now().value() + ACTIVE_SECONDS;
     }
 
     function deactivate() {
-        _activeUntil = 0;
+        activeUntil = 0;
     }
 
     function isActive() {
-        return Time.now().value() < _activeUntil;
+        return Time.now().value() < activeUntil;
     }
 
     function request(path, params, callback) {

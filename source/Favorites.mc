@@ -7,7 +7,7 @@ module Favorites {
     const KEY = "favorites";
 
     // The start menu, if it is open below the current screen
-    var _menu = null;
+    var menu = null;
 
     function load() {
         var list = Application.Storage.getValue(KEY);
@@ -34,16 +34,16 @@ module Favorites {
         var index = indexOf(list, stop);
         if (index >= 0) {
             list.remove(list[index]);
-            if (_menu != null) {
-                _menu.deleteItem(index);
+            if (menu != null) {
+                menu.deleteItem(index);
             }
         } else {
             var saved = [stop[0], stop[1], null, stop[3], stop[4]]; // the distance gets outdated
             list.add(saved);
-            if (_menu != null) {
-                _menu.deleteItem(list.size() - 1); // "Nearby stops" stays the last item
-                _menu.addItem(stopItem(saved));
-                _menu.addItem(nearbyItem());
+            if (menu != null) {
+                menu.deleteItem(list.size() - 1); // "Nearby stops" stays the last item
+                menu.addItem(stopItem(saved));
+                menu.addItem(nearbyItem());
             }
         }
         Application.Storage.setValue(KEY, list);
@@ -51,13 +51,12 @@ module Favorites {
     }
 
     function createMenu() {
-        var menu = new WatchUi.Menu2({:title => "Favorites"});
+        menu = new WatchUi.Menu2({:title => "Favorites"});
         var list = load();
         for (var i = 0; i < list.size(); i++) {
             menu.addItem(stopItem(list[i]));
         }
         menu.addItem(nearbyItem());
-        _menu = menu;
         return menu;
     }
 
