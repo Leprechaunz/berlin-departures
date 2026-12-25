@@ -12,6 +12,6 @@ function testBvgDepartures(logger as Logger) as Boolean {
     Test.assertEqual(list[0].direction, "Pankow");
     Test.assertEqual(list[0].time, 1798215540);
     Test.assertEqual(list[1].direction, "");
-    Test.assert(list[1].time == null); // cancelled
+    Test.assert(list[1].time == null);
     return true;
 }

@@ -1,9 +1,7 @@
 import Toybox.Lang;
 import Toybox.Time;
 
-// Converts texts that both data sources use
 module Format {
-    // "S+U Alexanderplatz Bhf (Berlin)" -> "S+U Alexanderplatz Bhf"
     function shortName(name as String) as String {
         var suffixes = [" (Berlin)", "(Bln)"];
         for (var i = 0; i < suffixes.size(); i++) {
@@ -27,7 +25,7 @@ module Format {
             :second => s.substring(17, 19).toNumber()
         }).value();
         if (s.length() < 25) {
-            return utc; // "Z" suffix
+            return utc;
         }
         var offset = s.substring(20, 22).toNumber() * 3600
             + s.substring(23, 25).toNumber() * 60;

@@ -2,7 +2,6 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.Time;
 
-// Backup data source, used while the BVG API is down: https://transitous.org/api/
 // Usage policy: open source, non-commercial, User-Agent with contact details,
 // visible link to https://transitous.org/sources/
 module Transitous {
@@ -13,7 +12,6 @@ module Transitous {
 
     var activeUntil as Number = 0;
 
-    // After a BVG failure use the backup for 5 minutes, then try BVG again
     function activate() as Void {
         activeUntil = Time.now().value() + ACTIVE_SECONDS;
     }
@@ -30,7 +28,6 @@ module Transitous {
         client.get(BASE_URL + path, params, {"User-Agent" => USER_AGENT}, callback);
     }
 
-    // Answers with a top-level array, see StopsLoader
     function requestNearby(client as HttpClient, lat, lon, callback) as Void {
         request(client, "/v1/reverse-geocode", {
             "place" => lat.format("%.4f") + "," + lon.format("%.4f"),
@@ -38,7 +35,6 @@ module Transitous {
         }, callback);
     }
 
-    // Departures of all stops in a wide area, used to find the stops themselves
     function requestAround(client as HttpClient, lat, lon, callback) as Void {
         request(client, "/v5/stoptimes", {
             "center" => lat.format("%.4f") + "," + lon.format("%.4f"),
@@ -47,7 +43,6 @@ module Transitous {
         }, callback);
     }
 
-    // cursor: "nextPageCursor" of the previous answer, or null
     function requestDepartures(client as HttpClient, stop as Stop, results as Number,
             cursor as String?, callback) as Void {
         var params = {
@@ -63,7 +58,6 @@ module Transitous {
     }
 
     // "de-VBB_de:11000:900078105::1" -> "900078105", the id BVG uses.
-    // Returns null for other formats.
     function bvgId(id as String?) as String? {
         if (id == null) {
             return null;
@@ -82,14 +76,12 @@ module Transitous {
         return id.length() == 9 && id.substring(0, 3).equals("900") ? id : null;
     }
 
-    // Distance in meters, precise enough for a few kilometers
     function distance(lat1, lon1, lat2, lon2) as Number {
         var dy = (lat2 - lat1) * 111195;
         var dx = (lon2 - lon1) * 111195 * Math.cos(Math.toRadians(lat1));
         return Math.sqrt(dx * dx + dy * dy).toNumber();
     }
 
-    // places: array of {name, lat, lon, id or stopId}. Returns every stop once.
     function parseStops(places, lat, lon) as Array<Stop> {
         var result = [] as Array<Stop>;
         for (var i = 0; i < places.size() && result.size() < 8; i++) {
@@ -110,7 +102,6 @@ module Transitous {
         return result;
     }
 
-    // Stops of a requestAround answer
     function parseStopsAround(stopTimes, lat, lon) as Array<Stop> {
         var places = [];
         for (var i = 0; i < stopTimes.size(); i++) {

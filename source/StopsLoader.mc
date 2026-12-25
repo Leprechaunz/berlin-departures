@@ -1,11 +1,8 @@
 import Toybox.Communications;
 import Toybox.Lang;
 
-// Finds the stops around a position: asks BVG first, then Transitous.
-//
-// Both answer with a top-level JSON array. Garmin only promises support for
-// top-level objects, so a watch may call such an answer unreadable. For that
-// case each source has a second request, which returns an object.
+// Both sources return stops as a top-level JSON array, which a watch may reject.
+// The second request of each source returns an object instead.
 class StopsLoader {
     // An unreadable answer that took longer than this is an outage
     private const OUTAGE_MS = 7000;
@@ -14,8 +11,7 @@ class StopsLoader {
     private var lat as Float or Double = 0.0;
     private var lon as Float or Double = 0.0;
     private var walkMinutes as Number = 5;
-    // Set only while loading. The callbacks point to the screen, which points
-    // back to this loader: clearing them lets the watch free the memory.
+    // Cleared after use: a reference cycle with the screen would leak memory
     private var onDone = null;
     private var onError = null;
 
@@ -23,7 +19,6 @@ class StopsLoader {
         self.client = client;
     }
 
-    // Calls either onDone(stops) or onError(message) once
     function start(lat as Float or Double, lon as Float or Double,
             onDone as Method(stops as Array<Stop>) as Void,
             onError as Method(message as String) as Void) as Void {
@@ -39,8 +34,6 @@ class StopsLoader {
         }
     }
 
-    // Later answers are ignored: showing them would replace whatever screen
-    // the user went back to.
     function cancel() as Void {
         onDone = null;
         onError = null;
@@ -114,7 +107,7 @@ class StopsLoader {
     }
 
     private function failBackup(code) as Void {
-        Transitous.deactivate(); // the next attempt starts with BVG again
+        Transitous.deactivate();
         fail(code);
     }
 

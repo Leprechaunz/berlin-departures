@@ -1,7 +1,6 @@
 import Toybox.Lang;
 import Toybox.Test;
 
-// Records requests instead of sending them. The test then gives the answers.
 (:test)
 class FakeClient extends HttpClient {
     var urls as Array<String> = [] as Array<String>;
@@ -28,19 +27,16 @@ class FakeClient extends HttpClient {
         cancelled = true;
     }
 
-    // Answers the latest request
     function answer(code, data) as Void {
         callback.invoke(code, data);
     }
 
-    // Checks the number of requests so far and the address of the latest one
     function assertLast(count as Number, part as String) as Void {
         Test.assertEqual(urls.size(), count);
         Test.assertMessage(urls[count - 1].find(part) != null, urls[count - 1] + " has no " + part);
     }
 }
 
-// Receives what a loader reports
 (:test)
 class FakeScreen {
     var stops = null;

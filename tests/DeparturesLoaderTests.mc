@@ -7,7 +7,7 @@ function testDeparturesFromBvg(logger as Logger) as Boolean {
     var screen = new FakeScreen();
     var loader = Fakes.startDepartures(client, screen, "900100003");
     client.assertLast(1, "bvg.transport.rest/stops/900100003/departures");
-    loader.load(); // still busy: no second request
+    loader.load();
     Test.assertEqual(client.urls.size(), 1);
     client.answer(200, Fakes.bvgDepartures());
     Test.assertEqual(screen.departures[0].line, "U2");
@@ -38,15 +38,14 @@ function testDeparturesFromBackupDuringOutage(logger as Logger) as Boolean {
     client.answer(503, null);
     client.assertLast(2, "transitous.org/api/v5/stoptimes");
     client.answer(200, Fakes.transitousDepartures("U2", "LATER|1"));
-    Test.assertEqual(screen.departures.size(), 1); // shown while the rest is loading
+    Test.assertEqual(screen.departures.size(), 1);
     Test.assertEqual(client.params["pageCursor"], "LATER|1");
     client.answer(200, Fakes.transitousDepartures("U5", "LATER|2"));
-    Test.assertEqual(client.urls.size(), 3); // two parts are enough
+    Test.assertEqual(client.urls.size(), 3);
     Test.assertEqual(screen.departures.size(), 2);
     Test.assertEqual(screen.departures[1].line, "U5");
     Test.assert(screen.fromBackup);
 
-    // When the backup time is over, BVG is asked again
     Transitous.deactivate();
     loader.load();
     client.assertLast(4, "bvg.transport.rest");

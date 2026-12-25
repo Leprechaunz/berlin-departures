@@ -2,11 +2,9 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Stops saved on the watch
 module Favorites {
     const KEY = "favorites";
 
-    // The start menu, if it is open below the current screen
     var menu as Menu2? = null;
 
     function load() as Array<Stop> {
@@ -28,7 +26,6 @@ module Favorites {
         Application.Storage.setValue(KEY, data);
     }
 
-    // Position of the stop in the list, or -1
     function indexOf(list as Array<Stop>, stop as Stop) as Number {
         for (var i = 0; i < list.size(); i++) {
             if (stop.isSame(list[i])) {
@@ -42,7 +39,6 @@ module Favorites {
         return indexOf(load(), stop) >= 0;
     }
 
-    // Saves or removes the stop. Returns true if it is a favorite now.
     function toggle(stop as Stop) as Boolean {
         var list = load();
         var index = indexOf(list, stop);
@@ -54,7 +50,7 @@ module Favorites {
         } else {
             list.add(stop);
             if (menu != null) {
-                menu.deleteItem(list.size() - 1); // "Nearby stops" stays the last item
+                menu.deleteItem(list.size() - 1);
                 menu.addItem(stopItem(Stop.fromArray(stop.toArray())));
                 menu.addItem(nearbyItem());
             }
@@ -89,7 +85,7 @@ class FavoritesDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var stop = item.getId();
-        if (stop instanceof Lang.String) { // "nearby"
+        if (stop instanceof Lang.String) {
             var view = new LocateView();
             WatchUi.pushView(view, new LocateDelegate(view), WatchUi.SLIDE_LEFT);
         } else {

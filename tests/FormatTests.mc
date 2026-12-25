@@ -5,7 +5,6 @@ import Toybox.Test;
 function testParseTime(logger as Logger) as Boolean {
     Test.assertEqual(Format.parseTime("2026-12-25T17:19:00+01:00"), 1798215540);
     Test.assertEqual(Format.parseTime("2026-12-25T16:19:00Z"), 1798215540);
-    // summer time, and a date change caused by the offset
     Test.assertEqual(Format.parseTime("2026-07-01T00:30:15+02:00"), 1782858615);
     Test.assertEqual(Format.parseTime("1970-01-01T00:00:00-05:30"), 19800);
     return true;

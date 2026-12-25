@@ -13,7 +13,6 @@ function testBvgId(logger as Logger) as Boolean {
 
 (:test)
 function testDistance(logger as Logger) as Boolean {
-    // U Hermannplatz - S+U Alexanderplatz
     var meters = Transitous.distance(52.48696, 13.42472, 52.52151, 13.41127);
     Test.assert(meters > 3900 && meters < 4000);
     return true;
@@ -46,10 +45,9 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     Test.assertEqual(own[0].line, "RE2");
     Test.assertEqual(own[0].direction, "S+U Pankow");
     Test.assertEqual(own[0].time, 1798215540);
-    // Unknown stop: keep everything found around it
     var all = Transitous.parseDepartures(data, null);
     Test.assertEqual(all.size(), 2);
-    Test.assert(all[1].time == null); // cancelled
+    Test.assert(all[1].time == null);
     return true;
 }
 

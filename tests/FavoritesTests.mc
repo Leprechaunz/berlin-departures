@@ -15,7 +15,7 @@ function testFavorites(logger as Logger) as Boolean {
     Test.assert(Favorites.contains(alex));
     Test.assert(Favorites.contains(noId));
     Test.assertEqual(Favorites.load().size(), 2);
-    Test.assert(Favorites.load()[0].note == null); // the old distance is not saved
+    Test.assert(Favorites.load()[0].note == null);
     Test.assert(!Favorites.toggle(alex));
     Test.assert(!Favorites.contains(alex));
     Test.assert(Favorites.contains(noId));

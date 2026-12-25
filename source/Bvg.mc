@@ -1,15 +1,13 @@
 import Toybox.Lang;
 
-// Main data source, the public BVG API: https://v6.bvg.transport.rest
 module Bvg {
     const BASE_URL = "https://v6.bvg.transport.rest";
 
     function request(client as HttpClient, path as String, params as Dictionary, callback) as Void {
-        params.put("pretty", "false"); // makes responses about 3x smaller
+        params.put("pretty", "false");
         client.get(BASE_URL + path, params, {}, callback);
     }
 
-    // Answers with a top-level array, see StopsLoader
     function requestNearby(client as HttpClient, lat, lon, callback) as Void {
         request(client, "/locations/nearby", {
             "latitude" => lat.format("%.4f"),
@@ -46,7 +44,6 @@ module Bvg {
         return result;
     }
 
-    // groups: stops grouped by walking time
     function parseReachable(groups) as Array<Stop> {
         var result = [] as Array<Stop>;
         for (var i = 0; i < groups.size(); i++) {

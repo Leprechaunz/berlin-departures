@@ -3,7 +3,6 @@ import Toybox.Lang;
 import Toybox.Position;
 import Toybox.WatchUi;
 
-// Finds the position, then replaces itself with a menu of nearby stops.
 class LocateView extends WatchUi.View {
     enum {
         LOCATING,
@@ -26,7 +25,7 @@ class LocateView extends WatchUi.View {
         if (state == LOCATING) {
             startGps();
         } else if (state == LOADING) {
-            loadStops(); // cancelled when the screen was hidden
+            loadStops();
         }
     }
 
@@ -35,10 +34,8 @@ class LocateView extends WatchUi.View {
         loader.cancel();
     }
 
-    // START button
     function onStart() {
         if (state == LOCATING) {
-            // Do not wait for a fresh fix (useful indoors)
             if (!usePosition(Position.getInfo().position)) {
                 message = "No last position";
                 WatchUi.requestUpdate();
@@ -153,7 +150,7 @@ class StopsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var stop = item.getId();
-        if (stop instanceof Lang.String) { // "refresh"
+        if (stop instanceof Lang.String) {
             var view = new LocateView();
             WatchUi.switchToView(view, new LocateDelegate(view), WatchUi.SLIDE_RIGHT);
         } else {

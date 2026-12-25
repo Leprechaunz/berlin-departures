@@ -1,9 +1,9 @@
 import Toybox.Lang;
 
 class Stop {
-    var id as String?; // the id BVG uses, null if unknown
+    var id as String?;
     var name as String;
-    var note as String?; // distance or walking time, shown in lists
+    var note as String?;
     var lat as Float or Double;
     var lon as Float or Double;
 
@@ -20,8 +20,6 @@ class Stop {
         return id != null ? id.equals(other.id) : name.equals(other.name);
     }
 
-    // The watch storage only accepts simple types. The note is left out,
-    // because a distance gets outdated.
     function toArray() {
         return [id, name, null, lat, lon];
     }

@@ -24,7 +24,7 @@ function testStopsWhenWatchRejectsArrays(logger as Logger) as Boolean {
     client.answer(-400, null); // fast, so it is not an outage
     client.assertLast(2, "bvg.transport.rest/stops/reachable-from");
     Test.assertEqual(client.params["maxDuration"], "5");
-    client.answer(502, null); // nothing within 5 minutes
+    client.answer(502, null);
     client.assertLast(3, "reachable-from");
     Test.assertEqual(client.params["maxDuration"], "10");
     client.answer(200, {"reachable" => [{"duration" => 7, "stations" => [Fakes.bvgStop()]}]});
@@ -45,7 +45,6 @@ function testStopsFromBackupDuringOutage(logger as Logger) as Boolean {
     Test.assertEqual(screen.stops[0].id, "900100003");
     Test.assert(Transitous.isActive());
 
-    // The next search goes straight to the backup
     Fakes.startStops(client, screen);
     client.assertLast(3, "transitous.org");
     Transitous.deactivate();
@@ -76,7 +75,7 @@ function testStopsWhenBothSourcesFail(logger as Logger) as Boolean {
     client.answer(503, null);
     Test.assertEqual(screen.error, "Service is down");
     Test.assertEqual(screen.calls, 1);
-    Test.assert(!Transitous.isActive()); // start with BVG next time
+    Test.assert(!Transitous.isActive());
     return true;
 }
 
@@ -102,7 +101,6 @@ function testStopsAfterBackAreIgnored(logger as Logger) as Boolean {
     client.answer(200, [Fakes.bvgStop()]);
     Test.assertEqual(screen.calls, 0);
 
-    // Shown again: the answer of the cancelled request must not count
     loader.start(52.5219, 13.4132, screen.method(:onStops), screen.method(:onError));
     client.answer(Communications.REQUEST_CANCELLED, null);
     Test.assertEqual(screen.calls, 0);

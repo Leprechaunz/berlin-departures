@@ -5,7 +5,6 @@ import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Live departures of one stop, reloaded every 30 seconds.
 class DeparturesView extends WatchUi.View {
     private const ROWS = 5;
     private const REFRESH_MS = 30000;
@@ -17,7 +16,7 @@ class DeparturesView extends WatchUi.View {
     private var error as String? = null;
     private var page as Number = 0;
     private var favorite as Boolean;
-    private var showHint as Boolean; // explain how to save, until the first favorite exists
+    private var showHint as Boolean;
     private var loader as DeparturesLoader;
     private var timer as Timer.Timer;
 
@@ -43,7 +42,7 @@ class DeparturesView extends WatchUi.View {
     }
 
     function load() as Void {
-        WatchUi.requestUpdate(); // keeps the minutes correct even when offline
+        WatchUi.requestUpdate();
         loader.load();
     }
 
@@ -67,7 +66,6 @@ class DeparturesView extends WatchUi.View {
         var height = dc.getHeight();
 
         var titleY = height * 13 / 100;
-        // Favorites have a yellow title
         dc.setColor(favorite ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, titleY, Graphics.FONT_XTINY,
@@ -77,7 +75,7 @@ class DeparturesView extends WatchUi.View {
         var shown = upcoming(now);
         var pages = pageCount(shown);
         if (page >= pages) {
-            page = pages - 1; // the list got shorter after a reload
+            page = pages - 1;
         }
         var first = page * ROWS;
         for (var i = first; i < shown.size() && i < first + ROWS; i++) {
@@ -115,7 +113,6 @@ class DeparturesView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
-    // UP and DOWN buttons: step is -1 or 1
     function turnPage(step) {
         var newPage = page + step;
         if (newPage >= 0 && newPage < pageCount(upcoming(Time.now().value()))) {
@@ -124,7 +121,6 @@ class DeparturesView extends WatchUi.View {
         }
     }
 
-    // Loaded departures without those that have already left
     private function upcoming(now as Number) as Array<Departure> {
         var result = [] as Array<Departure>;
         if (departures != null) {
@@ -150,7 +146,7 @@ class DeparturesView extends WatchUi.View {
         var x1 = dc.getWidth() / 2 - half;
         var x2 = dc.getWidth() / 2 + half;
 
-        var time = "X"; // cancelled
+        var time = "X";
         if (departure.time != null) {
             var minutes = (departure.time - now) / 60;
             time = minutes <= 0 ? "now" : minutes + "'";
@@ -168,10 +164,9 @@ class DeparturesView extends WatchUi.View {
         dc.drawText(textX, y, font, fit(dc, departure.direction, room), left);
     }
 
-    // Half of the usable width of the round screen at height y
     private function halfWidth(dc, y) {
         var r = dc.getWidth() / 2;
-        var edge = (y > r ? y - r : r - y) + 10; // about half the text height
+        var edge = (y > r ? y - r : r - y) + 10;
         return Math.sqrt(r * r - edge * edge).toNumber() - 4;
     }
 
@@ -195,25 +190,21 @@ class DeparturesDelegate extends WatchUi.BehaviorDelegate {
         self.view = view;
     }
 
-    // START button: reload now
     function onSelect() as Boolean {
         view.load();
         return true;
     }
 
-    // Holding UP
     function onMenu() as Boolean {
         view.toggleFavorite();
         return true;
     }
 
-    // DOWN button
     function onNextPage() as Boolean {
         view.turnPage(1);
         return true;
     }
 
-    // UP button
     function onPreviousPage() as Boolean {
         view.turnPage(-1);
         return true;

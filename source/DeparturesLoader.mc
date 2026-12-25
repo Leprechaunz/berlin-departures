@@ -1,17 +1,15 @@
 import Toybox.Communications;
 import Toybox.Lang;
 
-// Loads the departures of one stop: from BVG, or from Transitous during an outage
 class DeparturesLoader {
     private var client as HttpClient;
     private var stop as Stop;
     // Answers of 15 KB were rejected in the simulator, these sizes stay near 10 KB
     private var results as Number = 8;
     private var backupResults as Number = 4;
-    private var firstPart = null; // first of two Transitous answers
+    private var firstPart = null;
     private var delivered as Boolean = false;
     private var loading as Boolean = false;
-    // Set only between start and cancel, see StopsLoader
     private var onDone = null;
     private var onError = null;
 
@@ -20,8 +18,6 @@ class DeparturesLoader {
         self.stop = stop;
     }
 
-    // From now on every load() calls onDone(departures, fromBackup) or
-    // onError(message). The first one starts immediately.
     function start(onDone as Method(departures as Array<Departure>, fromBackup as Boolean) as Void,
             onError as Method(message as String) as Void) as Void {
         self.onDone = onDone;
@@ -36,7 +32,6 @@ class DeparturesLoader {
         client.cancelAll();
     }
 
-    // Does nothing while the previous load is still running
     function load() as Void {
         if (loading || onDone == null) {
             return;
@@ -80,7 +75,6 @@ class DeparturesLoader {
                 deliver(Transitous.parseDepartures(firstPart, stop.id), true);
                 return;
             }
-            // One answer holds only a few departures, so load the next part too
             firstPart = data["stopTimes"];
             var cursor = data["nextPageCursor"];
             if (!delivered || cursor == null) {
@@ -96,7 +90,7 @@ class DeparturesLoader {
             backupResults = backupResults / 2;
             load();
         } else {
-            Transitous.deactivate(); // the next load starts with BVG again
+            Transitous.deactivate();
             onError.invoke(Http.errorText(code));
         }
     }
