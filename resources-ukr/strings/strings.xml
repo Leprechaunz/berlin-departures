@@ -1,0 +1,24 @@
+<strings>
+    <string id="FindingGps">Пошук GPS...</string>
+    <string id="LastPositionHint">START: останнє місце</string>
+    <string id="NoLastPosition">Місце невідоме</string>
+    <string id="LoadingStops">Шукаю зупинки...</string>
+    <string id="RetryHint">START: повторити</string>
+    <string id="NoStops">Немає зупинок</string>
+    <string id="Stops">Зупинки</string>
+    <string id="SearchAgain">Шукати знову</string>
+    <string id="DataSource">Дані: transitous.org/sources</string>
+    <string id="Favorites">Обране</string>
+    <string id="NearbyStops">Поруч</string>
+    <string id="Loading">Завантаження...</string>
+    <string id="NoDepartures">Немає рейсів</string>
+    <string id="SaveHint">UP довго: збер.</string>
+    <string id="Saved">Збережено</string>
+    <string id="Removed">Видалено</string>
+    <string id="Now">зараз</string>
+    <string id="Minutes">хв</string>
+    <string id="Meters">м</string>
+    <string id="NoPhone">Немає телефона</string>
+    <string id="ServiceDown">Збій сервісу</string>
+    <string id="Error">Помилка</string>
+</strings>

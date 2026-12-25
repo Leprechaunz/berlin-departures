@@ -1,0 +1,24 @@
+<strings>
+    <string id="FindingGps">Suche GPS...</string>
+    <string id="LastPositionHint">START: letzte Position</string>
+    <string id="NoLastPosition">Keine letzte Position</string>
+    <string id="LoadingStops">Lade Haltestellen...</string>
+    <string id="RetryHint">START: erneut</string>
+    <string id="NoStops">Keine Haltestellen</string>
+    <string id="Stops">Haltestellen</string>
+    <string id="SearchAgain">Neu suchen</string>
+    <string id="DataSource">Daten: transitous.org/sources</string>
+    <string id="Favorites">Favoriten</string>
+    <string id="NearbyStops">In der Nähe</string>
+    <string id="Loading">Lade...</string>
+    <string id="NoDepartures">Keine Abfahrten</string>
+    <string id="SaveHint">UP halten: merken</string>
+    <string id="Saved">Gespeichert</string>
+    <string id="Removed">Entfernt</string>
+    <string id="Now">jetzt</string>
+    <string id="Minutes">min</string>
+    <string id="Meters">m</string>
+    <string id="NoPhone">Kein Telefon</string>
+    <string id="ServiceDown">Dienst gestört</string>
+    <string id="Error">Fehler</string>
+</strings>

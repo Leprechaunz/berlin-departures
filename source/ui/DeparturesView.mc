@@ -85,7 +85,7 @@ class DeparturesView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (shown.size() == 0 && error == null) {
             dc.drawText(cx, height / 2, Graphics.FONT_SMALL,
-                departures == null ? "Loading..." : "No departures", center);
+                Format.text(departures == null ? Rez.Strings.Loading : Rez.Strings.NoDepartures), center);
         }
         if (error != null) {
             dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
@@ -97,7 +97,7 @@ class DeparturesView extends WatchUi.View {
                 footer += " " + (page + 1) + "/" + pages;
             }
             if (showHint && !fromBackup && page == 0) {
-                footer = "Hold UP: save";
+                footer = Format.text(Rez.Strings.SaveHint);
             }
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, height * 91 / 100, Graphics.FONT_XTINY, footer, center);
@@ -108,7 +108,7 @@ class DeparturesView extends WatchUi.View {
         favorite = Favorites.toggle(stop);
         showHint = false;
         if (WatchUi has :showToast) {
-            WatchUi.showToast(favorite ? "Saved" : "Removed", null);
+            WatchUi.showToast(Format.text(favorite ? Rez.Strings.Saved : Rez.Strings.Removed), null);
         }
         WatchUi.requestUpdate();
     }
@@ -149,7 +149,7 @@ class DeparturesView extends WatchUi.View {
         var time = "X";
         if (departure.time != null) {
             var minutes = (departure.time - now) / 60;
-            time = minutes <= 0 ? "now" : minutes + "'";
+            time = minutes <= 0 ? Format.text(Rez.Strings.Now) : minutes + "'";
         }
 
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);

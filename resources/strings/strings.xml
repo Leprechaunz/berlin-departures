@@ -1,3 +1,25 @@
 <strings>
     <string id="AppName">Berlin Abfahrt</string>
+    <string id="FindingGps">Finding GPS...</string>
+    <string id="LastPositionHint">START: last position</string>
+    <string id="NoLastPosition">No last position</string>
+    <string id="LoadingStops">Loading stops...</string>
+    <string id="RetryHint">START: retry</string>
+    <string id="NoStops">No stops nearby</string>
+    <string id="Stops">Stops</string>
+    <string id="SearchAgain">Search again</string>
+    <string id="DataSource">Data: transitous.org/sources</string>
+    <string id="Favorites">Favorites</string>
+    <string id="NearbyStops">Nearby stops</string>
+    <string id="Loading">Loading...</string>
+    <string id="NoDepartures">No departures</string>
+    <string id="SaveHint">Hold UP: save</string>
+    <string id="Saved">Saved</string>
+    <string id="Removed">Removed</string>
+    <string id="Now">now</string>
+    <string id="Minutes">min</string>
+    <string id="Meters">m</string>
+    <string id="NoPhone">No phone</string>
+    <string id="ServiceDown">Service is down</string>
+    <string id="Error">Error</string>
 </strings>

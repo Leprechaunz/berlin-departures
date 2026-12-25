@@ -35,10 +35,10 @@ function testFavoritesMenuFollowsChanges(logger as Logger) as Boolean {
     Favorites.toggle(b);
     Test.assertEqual(menu.getItem(0).getLabel(), "A");
     Test.assertEqual(menu.getItem(1).getLabel(), "B");
-    Test.assertEqual(menu.getItem(2).getLabel(), "Nearby stops");
+    Test.assertEqual(menu.getItem(2).getLabel(), Format.text(Rez.Strings.NearbyStops));
     Favorites.toggle(a);
     Test.assertEqual(menu.getItem(0).getLabel(), "B");
-    Test.assertEqual(menu.getItem(1).getLabel(), "Nearby stops");
+    Test.assertEqual(menu.getItem(1).getLabel(), Format.text(Rez.Strings.NearbyStops));
     Test.assert(menu.getItem(2) == null);
 
     Favorites.menu = null;

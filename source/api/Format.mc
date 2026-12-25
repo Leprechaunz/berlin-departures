@@ -1,7 +1,12 @@
 import Toybox.Lang;
 import Toybox.Time;
+import Toybox.WatchUi;
 
 module Format {
+    function text(id as ResourceId) as String {
+        return WatchUi.loadResource(id) as String;
+    }
+
     function shortName(name as String) as String {
         var suffixes = [" (Berlin)", "(Bln)"];
         for (var i = 0; i < suffixes.size(); i++) {

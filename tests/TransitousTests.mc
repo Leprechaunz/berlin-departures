@@ -27,7 +27,7 @@ function testTransitousStopsAreUnique(logger as Logger) as Boolean {
     ], 52.487, 13.425);
     Test.assertEqual(stops.size(), 2);
     Test.assertEqual(stops[0].id, "900078101");
-    Test.assertEqual(stops[0].note, "0 m");
+    Test.assertEqual(stops[0].note, "0 " + Format.text(Rez.Strings.Meters));
     Test.assertEqual(stops[1].id, "900016250");
     return true;
 }

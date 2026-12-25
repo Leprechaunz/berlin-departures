@@ -73,7 +73,7 @@ function testDeparturesWhenBothSourcesFail(logger as Logger) as Boolean {
     Fakes.startDepartures(client, screen, "900100003");
     client.answer(503, null);
     client.answer(503, null);
-    Test.assertEqual(screen.error, "Service is down");
+    Test.assertEqual(screen.error, Format.text(Rez.Strings.ServiceDown));
     Test.assertEqual(client.urls.size(), 2);
     Test.assert(!Transitous.isActive());
     return true;
@@ -85,7 +85,7 @@ function testDeparturesWithoutPhoneDoNotUseBackup(logger as Logger) as Boolean {
     var screen = new FakeScreen();
     Fakes.startDepartures(client, screen, "900100003");
     client.answer(-104, null);
-    Test.assertEqual(screen.error, "No phone");
+    Test.assertEqual(screen.error, Format.text(Rez.Strings.NoPhone));
     Test.assertEqual(client.urls.size(), 1);
     return true;
 }

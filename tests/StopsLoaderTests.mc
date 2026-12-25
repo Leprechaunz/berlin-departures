@@ -11,7 +11,7 @@ function testStopsFromBvg(logger as Logger) as Boolean {
     client.answer(200, [Fakes.bvgStop()]);
     Test.assertEqual(screen.calls, 1);
     Test.assertEqual(screen.stops[0].id, "900100003");
-    Test.assertEqual(screen.stops[0].note, "138 m");
+    Test.assertEqual(screen.stops[0].note, "138 " + Format.text(Rez.Strings.Meters));
     Test.assert(!Transitous.isActive());
     return true;
 }
@@ -28,7 +28,7 @@ function testStopsWhenWatchRejectsArrays(logger as Logger) as Boolean {
     client.assertLast(3, "reachable-from");
     Test.assertEqual(client.params["maxDuration"], "10");
     client.answer(200, {"reachable" => [{"duration" => 7, "stations" => [Fakes.bvgStop()]}]});
-    Test.assertEqual(screen.stops[0].note, "7 min");
+    Test.assertEqual(screen.stops[0].note, "7 " + Format.text(Rez.Strings.Minutes));
     Test.assert(!Transitous.isActive());
     return true;
 }
@@ -73,7 +73,7 @@ function testStopsWhenBothSourcesFail(logger as Logger) as Boolean {
     Fakes.startStops(client, screen);
     client.answer(503, null);
     client.answer(503, null);
-    Test.assertEqual(screen.error, "Service is down");
+    Test.assertEqual(screen.error, Format.text(Rez.Strings.ServiceDown));
     Test.assertEqual(screen.calls, 1);
     Test.assert(!Transitous.isActive());
     return true;
@@ -85,7 +85,7 @@ function testStopsWithoutPhoneDoNotUseBackup(logger as Logger) as Boolean {
     var screen = new FakeScreen();
     Fakes.startStops(client, screen);
     client.answer(-104, null);
-    Test.assertEqual(screen.error, "No phone");
+    Test.assertEqual(screen.error, Format.text(Rez.Strings.NoPhone));
     Test.assertEqual(client.urls.size(), 1);
     Test.assert(!Transitous.isActive());
     return true;

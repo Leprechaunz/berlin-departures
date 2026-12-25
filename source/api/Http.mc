@@ -19,13 +19,13 @@ module Http {
 
     function errorText(code as Number) as String {
         if (code == Communications.BLE_CONNECTION_UNAVAILABLE) {
-            return "No phone";
+            return Format.text(Rez.Strings.NoPhone);
         }
         // An outage arrives as 5xx, or as unreadable because the error page is not JSON
         if (code >= 500 || isUnreadable(code)) {
-            return "Service is down";
+            return Format.text(Rez.Strings.ServiceDown);
         }
-        return "Error " + code;
+        return Format.text(Rez.Strings.Error) + " " + code;
     }
 }
 

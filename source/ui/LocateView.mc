@@ -37,7 +37,7 @@ class LocateView extends WatchUi.View {
     function onStart() {
         if (state == LOCATING) {
             if (!usePosition(Position.getInfo().position)) {
-                message = "No last position";
+                message = Format.text(Rez.Strings.NoLastPosition);
                 WatchUi.requestUpdate();
             }
         } else if (state == FAILED) {
@@ -87,15 +87,15 @@ class LocateView extends WatchUi.View {
 
     function showStops(stops as Array<Stop>) as Void {
         if (stops.size() == 0) {
-            fail("No stops nearby");
+            fail(Format.text(Rez.Strings.NoStops));
             return;
         }
-        var menu = new WatchUi.Menu2({:title => "Stops"});
+        var menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Stops)});
         for (var i = 0; i < stops.size(); i++) {
             menu.addItem(Favorites.stopItem(stops[i]));
         }
-        menu.addItem(new WatchUi.MenuItem("Search again",
-            Transitous.isActive() ? "Data: transitous.org/sources" : null, "refresh", {}));
+        menu.addItem(new WatchUi.MenuItem(Format.text(Rez.Strings.SearchAgain),
+            Transitous.isActive() ? Format.text(Rez.Strings.DataSource) : null, "refresh", {}));
         WatchUi.switchToView(menu, new StopsDelegate(), WatchUi.SLIDE_LEFT);
     }
 
@@ -106,14 +106,14 @@ class LocateView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        var title = "Finding GPS...";
-        var hint = "START: last position";
+        var title = Format.text(Rez.Strings.FindingGps);
+        var hint = Format.text(Rez.Strings.LastPositionHint);
         if (state == LOADING) {
-            title = "Loading stops...";
+            title = Format.text(Rez.Strings.LoadingStops);
             hint = "";
         } else if (state == FAILED) {
             title = message;
-            hint = "START: retry";
+            hint = Format.text(Rez.Strings.RetryHint);
         } else if (!message.equals("")) {
             hint = message;
         }

@@ -39,7 +39,7 @@ module Bvg {
     function parseNearby(list) as Array<Stop> {
         var result = [] as Array<Stop>;
         for (var i = 0; i < list.size(); i++) {
-            result.add(parseStop(list[i], list[i]["distance"] + " m"));
+            result.add(parseStop(list[i], list[i]["distance"] + " " + Format.text(Rez.Strings.Meters)));
         }
         return result;
     }
@@ -49,7 +49,7 @@ module Bvg {
         for (var i = 0; i < groups.size(); i++) {
             var stops = groups[i]["stations"];
             for (var j = 0; j < stops.size() && result.size() < 8; j++) {
-                result.add(parseStop(stops[j], groups[i]["duration"] + " min"));
+                result.add(parseStop(stops[j], groups[i]["duration"] + " " + Format.text(Rez.Strings.Minutes)));
             }
         }
         return result;

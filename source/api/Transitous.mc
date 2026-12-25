@@ -95,7 +95,7 @@ module Transitous {
             }
             if (!known) {
                 result.add(new Stop(id, place["name"],
-                    distance(lat, lon, place["lat"], place["lon"]) + " m",
+                    distance(lat, lon, place["lat"], place["lon"]) + " " + Format.text(Rez.Strings.Meters),
                     place["lat"], place["lon"]));
             }
         }

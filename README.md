@@ -11,12 +11,17 @@ Live public transport departures around you, for the Garmin Forerunner 255 Music
 - Departures: UP and DOWN turn pages, START reloads, holding UP saves or removes the stop
 - With at least one saved stop the app starts with the favorites
 
+## Languages
+
+The app follows the language of the watch: English, German, Russian or Ukrainian. The texts are in
+the `resources*` folders.
+
 ## Code
 
-- `LocateView`, `DeparturesView`, `Favorites`: screens and buttons
-- `StopsLoader`, `DeparturesLoader`: load data and switch to the backup during an outage
-- `Bvg`, `Transitous`: requests and answers of each data source
-- `Http`, `Format`, `Model`: shared helpers and the `Stop` and `Departure` classes
+- `source/ui`: screens, menus and buttons
+- `source/loaders`: load data and switch to the backup during an outage
+- `source/api`: requests and answers of BVG and Transitous, with shared helpers
+- `source/models`: the `Stop` and `Departure` classes
 - `tests`: unit tests, network answers are faked in `Fakes.mc`
 
 ## Build

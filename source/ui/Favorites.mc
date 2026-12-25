@@ -60,7 +60,7 @@ module Favorites {
     }
 
     function createMenu() as Menu2 {
-        menu = new WatchUi.Menu2({:title => "Favorites"});
+        menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Favorites)});
         var list = load();
         for (var i = 0; i < list.size(); i++) {
             menu.addItem(stopItem(list[i]));
@@ -74,7 +74,7 @@ module Favorites {
     }
 
     function nearbyItem() as MenuItem {
-        return new WatchUi.MenuItem("Nearby stops", null, "nearby", {});
+        return new WatchUi.MenuItem(Format.text(Rez.Strings.NearbyStops), null, "nearby", {});
     }
 }
 
