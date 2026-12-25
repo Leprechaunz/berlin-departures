@@ -1,1 +1,3 @@
 project.manifest = manifest.xml
+# Functions marked (:test) are only compiled in with "monkeyc -t"
+base.sourcePath = source;tests
