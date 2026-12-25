@@ -1,5 +1,5 @@
 <strings>
-    <string id="AppName">Berlin Abfahrt</string>
+    <string id="AppName">Berlin Departures</string>
     <string id="FindingGps">Finding GPS...</string>
     <string id="LastPositionHint">START: last position</string>
     <string id="NoLastPosition">No last position</string>

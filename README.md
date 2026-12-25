@@ -1,4 +1,4 @@
-# Berlin Abfahrt
+# Berlin Departures
 
 Live public transport departures around you, for the Garmin Forerunner 255 Music.
 
