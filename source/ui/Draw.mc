@@ -3,17 +3,6 @@ import Toybox.Lang;
 
 (:glance)
 module Draw {
-    function lineColor(transport as Transport) as Number {
-        switch (transport) {
-            case TRANSPORT_BUS:
-                return 0xAA55FF;
-            case TRANSPORT_TRAM:
-                return Graphics.COLOR_RED;
-            default:
-                return Graphics.COLOR_BLUE;
-        }
-    }
-
     function minutes(leavesAt as Number, now as Number) as String {
         var minutes = (leavesAt - now) / 60;
         return minutes <= 0 ? Format.text(Rez.Strings.Now) : minutes + "'";

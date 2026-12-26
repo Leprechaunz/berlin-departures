@@ -143,14 +143,13 @@ class DeparturesView extends WatchUi.View {
             time = Draw.minutes(leavesAt, now);
         }
 
-        dc.setColor(Draw.lineColor(departure.transport), Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x1, y, font, departure.line, left);
+        var badgeWidth = LineBadge.draw(dc, x1, y, departure.line, departure.transport, font);
         dc.setColor(leavesAt == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(x2, y, font, time, right);
 
         var gap = dc.getWidth() / 32;
-        var textX = x1 + dc.getTextWidthInPixels(departure.line, font) + gap;
+        var textX = x1 + badgeWidth + gap;
         var room = x2 - dc.getTextWidthInPixels(time, font) - gap - textX;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(textX, y, font, Draw.fit(dc, departure.direction, font, room), left);

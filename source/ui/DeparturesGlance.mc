@@ -142,17 +142,16 @@ class DeparturesGlance extends WatchUi.GlanceView {
         var x = 0;
         for (var i = 0; i < list.size(); i++) {
             var time = Draw.minutes(list[i].time as Number, now);
-            var lineWidth = dc.getTextWidthInPixels(list[i].line, font) + space;
+            var lineWidth = LineBadge.width(dc, list[i].line, list[i].transport, font) + space;
             var timeWidth = dc.getTextWidthInPixels(time, font);
             if (x > 0 && x + lineWidth + timeWidth > dc.getWidth()) {
                 break;
             }
-            dc.setColor(Draw.lineColor(list[i].transport), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, y, font, list[i].line, left);
+            LineBadge.draw(dc, x, y, list[i].line, list[i].transport, font);
             dc.setColor(shown.isFresh(now) ? Graphics.COLOR_GREEN : Graphics.COLOR_LT_GRAY,
                 Graphics.COLOR_TRANSPARENT);
             dc.drawText(x + lineWidth, y, font, time, left);
-            x += lineWidth + timeWidth + 3 * space;
+            x += lineWidth + timeWidth + 2 * space;
         }
         return x > 0;
     }

@@ -41,6 +41,16 @@ module Format {
                 return TRANSPORT_BUS;
             case "tram":
                 return TRANSPORT_TRAM;
+            case "subway":
+                return TRANSPORT_SUBWAY;
+            case "suburban":
+                return TRANSPORT_SUBURBAN;
+            case "regional":
+            case "regional_rail":
+            case "regional_fast_rail":
+                return TRANSPORT_REGIONAL;
+            case "ferry":
+                return TRANSPORT_FERRY;
             default:
                 return TRANSPORT_OTHER;
         }
