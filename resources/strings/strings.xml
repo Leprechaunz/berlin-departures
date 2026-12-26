@@ -1,7 +1,7 @@
 <strings>
     <string id="AppName">Berlin Departures</string>
     <string id="FindingGps">Finding GPS...</string>
-    <string id="Berlin">Berlin</string>
+    <string id="Berlin">Berlin, GPS...</string>
     <string id="LoadingStops">Loading stops...</string>
     <string id="RetryHint">START: retry</string>
     <string id="RetryHintTouch">Tap: retry</string>

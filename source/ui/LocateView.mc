@@ -44,7 +44,7 @@ class LocateView extends WatchUi.View {
 
     function retry() as Void {
         if (error != null) {
-            locator.searchAgain();
+            locator.start();
             loadStops();
         }
     }
@@ -69,6 +69,8 @@ class LocateView extends WatchUi.View {
         if (error != null) {
             title = error;
             hint = Format.text(Input.hasUpButton() ? Rez.Strings.RetryHint : Rez.Strings.RetryHintTouch);
+        } else if (place.time == 0) {
+            hint = Format.text(Rez.Strings.FindingGps);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);

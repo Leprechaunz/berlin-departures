@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="e3776c9e3e024f0fa0d4bc0cca5ab3d1" type="watch-app" name="@Strings.AppName" entry="DeparturesApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.3.0" version="0.1.5">
+    <iq:application id="e3776c9e3e024f0fa0d4bc0cca5ab3d1" type="watch-app" name="@Strings.AppName" entry="DeparturesApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.3.0" version="0.1.6">
         <iq:products>
             <iq:product id="fr255"/>
             <iq:product id="fr255m"/>

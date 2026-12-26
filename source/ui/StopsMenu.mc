@@ -37,7 +37,9 @@ class StopsMenu extends WatchUi.Menu2 {
     }
 
     function searchGps() as Void {
-        locator.searchAgain();
+        locator.start();
+        setTitle(Format.text(Rez.Strings.FindingGps));
+        WatchUi.requestUpdate();
     }
 
     function onPlace(found as Place) as Void {

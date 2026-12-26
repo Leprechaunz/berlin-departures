@@ -1,6 +1,6 @@
 <strings>
     <string id="FindingGps">Поиск GPS...</string>
-    <string id="Berlin">Берлин</string>
+    <string id="Berlin">Берлин, GPS...</string>
     <string id="LoadingStops">Ищу остановки...</string>
     <string id="RetryHint">START: повторить</string>
     <string id="RetryHintTouch">Коснитесь: повторить</string>
