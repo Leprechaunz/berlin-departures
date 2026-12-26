@@ -7,7 +7,7 @@ module GlanceFakes {
     const NOW = 1798215540;
 
     function departure(line as String, time as Number?) as Departure {
-        return new Departure(line, TRANSPORT_TRAM, "Pankow", time);
+        return new Departure(line, TRANSPORT_TRAM, "Pankow", time, "");
     }
 
     function lines(departures as Array<Departure>) as String {

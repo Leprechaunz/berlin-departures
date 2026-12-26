@@ -97,6 +97,16 @@ module Fakes {
             "when" => "2026-12-25T17:19:00+01:00"}]};
     }
 
+    // Departures with a trip number each, one minute apart
+    function bvgPart(first as Number, count as Number) as Json {
+        var list = [] as JsonList;
+        for (var i = first; i < first + count; i++) {
+            list.add({"tripId" => "trip" + i, "line" => {"name" => "U2"}, "direction" => "Pankow",
+                "when" => "2026-12-25T17:" + (10 + i) + ":00+01:00"});
+        }
+        return {"departures" => list};
+    }
+
     function transitousDepartures(line as String, cursor as String?) as Json {
         return {"nextPageCursor" => cursor, "stopTimes" => [{"displayName" => line, "headsign" => "Pankow",
             "place" => {"stopId" => "de-VBB_de:11000:900100003::2", "departure" => "2026-12-25T16:19:00Z",

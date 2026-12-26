@@ -32,12 +32,16 @@ module Bvg {
     }
 
     function requestDepartures(client as HttpClient, stopId as String, results as Number,
-            callback as ResponseCallback) as Void {
-        request(client, "/stops/" + stopId + "/departures", {
+            from as Number?, callback as ResponseCallback) as Void {
+        var params = {
             "duration" => "60",
             "results" => results.toString(),
             "remarks" => "false"
-        }, callback);
+        };
+        if (from != null) {
+            params.put("when", from.toString());
+        }
+        request(client, "/stops/" + stopId + "/departures", params, callback);
     }
 
     function parseNearby(list as JsonList) as Array<Stop> {
@@ -75,8 +79,35 @@ module Bvg {
                 line["name"] as String,
                 Format.transport(Format.textOf(line, "product")),
                 Format.shortName(Format.textOf(item, "direction")),
-                time != null ? Format.parseTime(time) : null
+                time != null ? Format.parseTime(time) : null,
+                Format.platform(Format.textOf(item, "platform"))
             ));
+        }
+        return result;
+    }
+
+    function timeOf(item as Json) as Number? {
+        var time = (item["when"] != null ? item["when"] : item["plannedWhen"]) as String?;
+        return time != null ? Format.parseTime(time) : null;
+    }
+
+    // At big stations BVG adds a few later departures and leaves out others before them.
+    // The list has no gaps up to this time. Null if nothing is left out
+    function completeUntil(list as JsonList, results as Number) as Number? {
+        return list.size() < results ? null : timeOf(list[results > 1 ? results - 2 : 0]);
+    }
+
+    // Parts overlap by a minute, "seen" has the trips of the parts before
+    function newDepartures(list as JsonList, until as Number?, seen as Array<String>) as JsonList {
+        var result = [] as JsonList;
+        for (var i = 0; i < list.size(); i++) {
+            var trip = Format.textOf(list[i], "tripId");
+            var time = timeOf(list[i]);
+            var isSure = until == null || time == null || time <= until;
+            if (isSure && (trip.length() == 0 || seen.indexOf(trip) < 0)) {
+                seen.add(trip);
+                result.add(list[i]);
+            }
         }
         return result;
     }

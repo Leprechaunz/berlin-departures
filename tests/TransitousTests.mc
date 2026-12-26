@@ -36,7 +36,8 @@ function testTransitousStopsAreUnique(logger as Logger) as Boolean {
 function testTransitousDepartures(logger as Logger) as Boolean {
     var data = [
         {"displayName" => "RE2 (18528)", "headsign" => "S+U Pankow (Berlin)",
-            "place" => {"stopId" => "de-VBB_de:11000:900100003::2", "departure" => "2026-12-25T16:19:00Z"}},
+            "place" => {"stopId" => "de-VBB_de:11000:900100003::2", "track" => "7 D - G",
+                "departure" => "2026-12-25T16:19:00Z"}},
         {"displayName" => "M6", "mode" => "TRAM", "headsign" => "Hellersdorf", "cancelled" => true,
             "place" => {"stopId" => "de-VBB_de:11000:900100005::2", "departure" => "2026-12-25T16:20:00Z"}}
     ];
@@ -45,6 +46,7 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     Assert.equal(own[0].line, "RE2");
     Assert.equal(own[0].direction, "S+U Pankow");
     Assert.equal(own[0].time, 1798215540);
+    Assert.equal(own[0].platform, "7");
     var all = Transitous.parseDepartures(data, null);
     Assert.equal(all.size(), 2);
     Assert.equal(all[1].transport, TRANSPORT_TRAM);

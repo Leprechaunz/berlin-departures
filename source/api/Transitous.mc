@@ -137,7 +137,8 @@ module Transitous {
                 line,
                 Format.transport(Format.textOf(item, "mode")),
                 Format.shortName(Format.textOf(item, "headsign")),
-                cancelled || time == null ? null : Format.parseTime(time)
+                cancelled || time == null ? null : Format.parseTime(time),
+                Format.platform(Format.textOf(place, "track"))
             );
             all.add(departure);
             var id = bvgId(place["stopId"] as String?);

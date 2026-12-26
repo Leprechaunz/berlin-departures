@@ -18,6 +18,7 @@
     <string id="NoDepartures" scope="glance">No departures</string>
     <string id="SaveHint">Hold UP: save</string>
     <string id="SaveHintTouch">Hold screen: save</string>
+    <string id="Track">Track</string>
     <string id="Saved">Saved</string>
     <string id="Removed">Removed</string>
     <string id="Now" scope="glance">now</string>

@@ -17,6 +17,7 @@
     <string id="NoDepartures" scope="glance">Нет рейсов</string>
     <string id="SaveHint">UP долго: сохр.</string>
     <string id="SaveHintTouch">Держать: сохр.</string>
+    <string id="Track">Путь</string>
     <string id="Saved">Сохранено</string>
     <string id="Removed">Удалено</string>
     <string id="Now" scope="glance">сейчас</string>

@@ -31,6 +31,46 @@ function testDeparturesTooLarge(logger as Logger) as Boolean {
 }
 
 (:test)
+function testDeparturesInParts(logger as Logger) as Boolean {
+    var client = new FakeClient();
+    var screen = new FakeScreen();
+    var loader = Fakes.startDepartures(client, screen, "900100003");
+    Test.assert(!client.params.hasKey("when"));
+    client.answer(200, Fakes.bvgPart(0, 8));
+    Assert.equal(screen.departures.size(), 7);
+    Assert.equal(client.params["when"], "1798215360"); // 17:16, the last sure departure
+    client.answer(200, Fakes.bvgPart(6, 8));
+    client.answer(200, Fakes.bvgPart(12, 8));
+    Assert.equal(screen.departures.size(), 19);
+    Assert.equal(client.urls.size(), 3);
+
+    // A reload shows nothing until all parts are there
+    screen.calls = 0;
+    loader.load();
+    Test.assert(!client.params.hasKey("when"));
+    client.answer(200, Fakes.bvgPart(0, 8));
+    Assert.equal(screen.calls, 0);
+    client.answer(200, Fakes.bvgPart(6, 4));
+    Assert.equal(screen.calls, 1);
+    Assert.equal(screen.departures.size(), 10);
+    Assert.equal(client.urls.size(), 5);
+    return true;
+}
+
+(:test)
+function testDeparturesKeepPartsAfterError(logger as Logger) as Boolean {
+    var client = new FakeClient();
+    var screen = new FakeScreen();
+    Fakes.startDepartures(client, screen, "900100003");
+    client.answer(200, Fakes.bvgPart(0, 8));
+    client.answer(503, null);
+    Assert.equal(screen.departures.size(), 7);
+    Test.assert(screen.error == null);
+    Test.assert(!Transitous.isActive());
+    return true;
+}
+
+(:test)
 function testDeparturesFromBackupDuringOutage(logger as Logger) as Boolean {
     var client = new FakeClient();
     var screen = new FakeScreen();

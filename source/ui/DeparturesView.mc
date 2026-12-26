@@ -14,7 +14,8 @@ class DeparturesView extends WatchUi.View {
     private var departures as Array<Departure>? = null;
     private var fromBackup as Boolean = false;
     private var error as String? = null;
-    private var page as Number = 0;
+    private var platforms as Array<String> = [] as Array<String>;
+    private var platform as String? = null;
     private var favorite as Boolean;
     private var showHint as Boolean;
     private var loader as DeparturesLoader;
@@ -49,6 +50,10 @@ class DeparturesView extends WatchUi.View {
     function show(departures as Array<Departure>, fromBackup as Boolean) as Void {
         self.departures = departures;
         self.fromBackup = fromBackup;
+        platforms = Platforms.merge(platforms, departures);
+        if (platform == null && platforms.size() > 0) {
+            platform = platforms[0];
+        }
         Board.remember(stop, departures);
         error = null;
         WatchUi.requestUpdate();
@@ -74,13 +79,8 @@ class DeparturesView extends WatchUi.View {
 
         var now = Time.now().value();
         var shown = upcoming(now);
-        var pages = pageCount(shown);
-        if (page >= pages) {
-            page = pages - 1;
-        }
-        var first = page * ROWS;
-        for (var i = first; i < shown.size() && i < first + ROWS; i++) {
-            drawRow(dc, height * (31 + 19 * (i - first)) / 100, shown[i], now);
+        for (var i = 0; i < shown.size() && i < ROWS; i++) {
+            drawRow(dc, height * (31 + 19 * i) / 100, shown[i], now);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -93,9 +93,11 @@ class DeparturesView extends WatchUi.View {
             dc.drawText(cx, shown.size() == 0 ? height / 2 : height * 87 / 100,
                 Graphics.FONT_XTINY, error, center);
         } else {
-            var footer = fromBackup ? "Transitous" : "";
-            if (pages > 1) {
-                footer += " " + (page + 1) + "/" + pages;
+            var page = pageIndex();
+            var current = platform;
+            var footer = fromBackup ? "Transitous" : (current == null ? "" : Platforms.label(current));
+            if (platforms.size() > 1) {
+                footer += "  " + (page + 1) + "/" + platforms.size();
             }
             if (showHint && !fromBackup && page == 0) {
                 footer = Format.text(Input.hasUpButton() ? Rez.Strings.SaveHint : Rez.Strings.SaveHintTouch);
@@ -113,20 +115,25 @@ class DeparturesView extends WatchUi.View {
     }
 
     function turnPage(step as Number) as Void {
-        var newPage = page + step;
-        if (newPage >= 0 && newPage < pageCount(upcoming(Time.now().value()))) {
-            page = newPage;
+        var newPage = pageIndex() + step;
+        if (newPage >= 0 && newPage < platforms.size()) {
+            platform = platforms[newPage];
             WatchUi.requestUpdate();
         }
     }
 
     private function upcoming(now as Number) as Array<Departure> {
         var loaded = departures;
-        return loaded == null ? [] as Array<Departure> : Draw.upcoming(loaded, now);
+        var current = platform;
+        return loaded == null || current == null
+            ? [] as Array<Departure> : Draw.upcoming(Platforms.on(current, loaded), now);
     }
 
-    private function pageCount(list as Array<Departure>) as Number {
-        return list.size() == 0 ? 1 : (list.size() + ROWS - 1) / ROWS;
+    // Pages move when a new platform appears, so the platform is remembered, not the number
+    private function pageIndex() as Number {
+        var current = platform;
+        var index = current == null ? 0 : platforms.indexOf(current);
+        return index < 0 ? 0 : index;
     }
 
     private function drawRow(dc as Dc, y as Number, departure as Departure, now as Number) as Void {

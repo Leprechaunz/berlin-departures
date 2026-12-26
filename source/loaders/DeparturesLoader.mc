@@ -8,6 +8,11 @@ class DeparturesLoader {
     // Answers of 15 KB were rejected in the simulator, these sizes stay near 10 KB
     private var results as Number = 8;
     private var backupResults as Number = 4;
+    private var parts as Number = 3; // enough for a few departures on each platform
+    private var part as Number = 0;
+    private var from as Number? = null;
+    private var seen as Array<String> = [] as Array<String>;
+    private var collected as Array<Departure> = [] as Array<Departure>;
     private var firstPart as JsonList? = null;
     private var delivered as Boolean = false;
     private var loading as Boolean = false;
@@ -22,6 +27,7 @@ class DeparturesLoader {
     function limit(results as Number, backupResults as Number) as Void {
         self.results = results;
         self.backupResults = backupResults;
+        parts = 1;
     }
 
     function start(onDone as DeparturesCallback, onError as ErrorCallback) as Void {
@@ -41,13 +47,21 @@ class DeparturesLoader {
         if (loading || onDone == null) {
             return;
         }
+        part = 0;
+        from = null;
+        seen = [] as Array<String>;
+        collected = [] as Array<Departure>;
+        request();
+    }
+
+    private function request() as Void {
         loading = true;
         var id = stop.id;
         if (id == null || Transitous.isActive()) {
             firstPart = null;
             Transitous.requestDepartures(client, stop, backupResults, null, method(:onBackupDepartures));
         } else {
-            Bvg.requestDepartures(client, id, results, method(:onDepartures));
+            Bvg.requestDepartures(client, id, results, from, method(:onDepartures));
         }
     }
 
@@ -57,7 +71,12 @@ class DeparturesLoader {
         }
         loading = false;
         if (code == 200 && data instanceof Lang.Dictionary && data["departures"] != null) {
-            deliver(Bvg.parseDepartures(data["departures"] as JsonList), false);
+            addPart(data["departures"] as JsonList);
+        } else if (part > 0) {
+            if (Http.isTooLarge(code) && results > 1) {
+                results = results / 2;
+            }
+            deliver(collected, false);
         } else if (Http.isTooLarge(code) && results > 1) {
             results = results / 2;
             load();
@@ -100,6 +119,21 @@ class DeparturesLoader {
         } else {
             Transitous.deactivate();
             fail(code);
+        }
+    }
+
+    private function addPart(list as JsonList) as Void {
+        var until = Bvg.completeUntil(list, results);
+        collected.addAll(Bvg.parseDepartures(Bvg.newDepartures(list, until, seen)));
+        part++;
+        var isLast = until == null || part >= parts;
+        if (isLast || !delivered) {
+            deliver(collected, false);
+        }
+        if (until != null && !isLast && onDone != null) {
+            var previous = from;
+            from = previous != null && until <= previous ? previous + 60 : until;
+            request();
         }
     }
 

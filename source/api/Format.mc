@@ -57,6 +57,15 @@ module Format {
     }
 
     // The text under this key, or "" if there is none
+    // Without the sections of a long platform: "7 D - G" -> "7", but "1 (U2)" stays
+    function platform(name as String) as String {
+        var space = name.find(" ");
+        if (space == null || space == 0 || name.find("(") != null || name.find("Pos") != null) {
+            return name;
+        }
+        return slice(name, 0, space);
+    }
+
     function textOf(data as Json, key as String) as String {
         var value = data[key] as String?;
         return value != null ? value : "";
