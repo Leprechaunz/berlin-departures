@@ -16,7 +16,7 @@ class DeparturesView extends WatchUi.View {
     private var error as String? = null;
     private var platforms as Array<String> = [] as Array<String>;
     private var platform as String? = null;
-    private var favorite as Boolean;
+    private var favorite as Stop?;
     private var showHint as Boolean;
     private var loader as DeparturesLoader;
     private var timer as Timer.Timer;
@@ -25,7 +25,12 @@ class DeparturesView extends WatchUi.View {
         View.initialize();
         self.stop = stop;
         stopName = Format.shortName(stop.name);
-        favorite = Favorites.contains(stop);
+        var saved = Favorites.find(stop);
+        favorite = saved;
+        if (saved != null && saved.platform != null) {
+            platform = saved.platform;
+            platforms = [saved.platform as String];
+        }
         showHint = Favorites.load().size() == 0;
         loader = new DeparturesLoader(new HttpClient(), stop);
         timer = new Timer.Timer();
@@ -54,7 +59,7 @@ class DeparturesView extends WatchUi.View {
         if (platform == null && platforms.size() > 0) {
             platform = platforms[0];
         }
-        Board.remember(stop, departures);
+        Board.remember(stop, departures, fromBackup);
         error = null;
         WatchUi.requestUpdate();
     }
@@ -72,7 +77,7 @@ class DeparturesView extends WatchUi.View {
         var height = dc.getHeight();
 
         var titleY = height * 13 / 100;
-        dc.setColor(favorite ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
+        dc.setColor(isSaved() ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, titleY, Graphics.FONT_XTINY,
             Draw.fit(dc, stopName, Graphics.FONT_XTINY, 2 * halfWidth(dc, titleY)), center);
@@ -108,10 +113,33 @@ class DeparturesView extends WatchUi.View {
     }
 
     function toggleFavorite() as Void {
-        favorite = Favorites.toggle(stop);
+        var known = platform == null || platform.length() == 0 ? null : platform;
+        var saved = Favorites.toggle(stop.at(known, known != null ? direction(known) : null));
+        favorite = Favorites.find(stop);
         showHint = false;
-        Toast.show(favorite ? Rez.Strings.Saved : Rez.Strings.Removed);
+        var loaded = departures;
+        if (loaded != null) {
+            Board.remember(stop, loaded, fromBackup);
+        }
+        Toast.show(saved ? Rez.Strings.Saved : Rez.Strings.Removed);
         WatchUi.requestUpdate();
+    }
+
+    // True if holding the button on this page removes the stop
+    private function isSaved() as Boolean {
+        var saved = favorite;
+        if (saved == null) {
+            return false;
+        }
+        var savedPlatform = saved.platform;
+        return savedPlatform == null || savedPlatform.equals(platform);
+    }
+
+    // "U2 Pankow", because "Track 2" alone says little in the list of favorites
+    private function direction(platform as String) as String {
+        var loaded = departures;
+        var list = loaded != null ? Platforms.on(platform, loaded) : [] as Array<Departure>;
+        return list.size() > 0 ? list[0].line + " " + list[0].direction : Platforms.label(platform);
     }
 
     function turnPage(step as Number) as Void {
@@ -126,7 +154,7 @@ class DeparturesView extends WatchUi.View {
         var loaded = departures;
         var current = platform;
         return loaded == null || current == null
-            ? [] as Array<Departure> : Draw.upcoming(Platforms.on(current, loaded), now);
+            ? [] as Array<Departure> : Draw.upcoming(Platforms.chosen(current, loaded, fromBackup), now);
     }
 
     // Pages move when a new platform appears, so the platform is remembered, not the number

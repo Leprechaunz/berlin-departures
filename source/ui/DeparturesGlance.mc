@@ -27,7 +27,9 @@ class DeparturesGlance extends WatchUi.GlanceView {
         if (favorites.size() > 0) {
             stop = favorites[0];
         }
-        if (saved != null && (stop == null || saved.stop.isSame(stop as Stop))) {
+        var favorite = stop;
+        if (saved != null && (favorite == null
+                || (saved.stop.isSame(favorite) && saved.stop.isSamePlatform(favorite)))) {
             board = saved;
         }
     }
@@ -89,12 +91,18 @@ class DeparturesGlance extends WatchUi.GlanceView {
         self.stop = stop;
         var departures = new DeparturesLoader(new HttpClient(), stop);
         departures.limit(RESULTS, BACKUP_RESULTS);
+        var platform = stop.platform;
+        if (platform != null) {
+            departures.search(platform);
+        }
         loader = departures;
         departures.start(method(:onDepartures), method(:onError));
     }
 
     function onDepartures(departures as Array<Departure>, fromBackup as Boolean) as Void {
-        var loaded = new Board(stop as Stop, departures, Time.now().value());
+        var shown = stop as Stop;
+        var loaded = new Board(shown, Platforms.chosen(shown.platform, departures, fromBackup),
+            Time.now().value());
         loaded.save();
         board = loaded;
         error = null;

@@ -49,3 +49,23 @@ function testPlatformLabel(logger as Logger) as Boolean {
     Assert.equal(Platforms.label(""), "");
     return true;
 }
+
+(:test)
+function testUnknownPlatformsOfBackup(logger as Logger) as Boolean {
+    var list = [PlatformFakes.departure("S5", ""), PlatformFakes.departure("U2", "2 (U2)")] as Array<Departure>;
+    Assert.equal(Platforms.chosen("3", list, false).size(), 0);
+    Assert.equal(GlanceFakes.lines(Platforms.chosen("3", list, true)), "S5 ");
+    Assert.equal(GlanceFakes.lines(Platforms.chosen("2 (U2)", list, true)), "U2 ");
+    Assert.equal(Platforms.chosen(null, list, false).size(), 2);
+    return true;
+}
+
+(:test)
+function testOtherProducts(logger as Logger) as Boolean {
+    Test.assert(Bvg.otherProducts("Pos. 7").indexOf("subway") >= 0);
+    Test.assert(Bvg.otherProducts("Pos. 7").indexOf("tram") < 0);
+    Test.assert(Bvg.otherProducts("1 (U2)").indexOf("tram") >= 0);
+    Test.assert(Bvg.otherProducts("1 (U2)").indexOf("subway") < 0);
+    Assert.equal(Bvg.otherProducts("2").size(), 0);
+    return true;
+}

@@ -2,7 +2,9 @@ import Toybox.Communications;
 import Toybox.Lang;
 
 typedef Coordinate as Float or Double;
-typedef SavedStop as [String?, String, String?, Coordinate, Coordinate];
+// Stops saved before version 1.2.1 have no platform
+typedef SavedStop as [String?, String, String?, Coordinate, Coordinate]
+    or [String?, String, String?, Coordinate, Coordinate, String?];
 typedef SavedDeparture as [String, Number, Number?];
 typedef SavedBoard as [Number, SavedStop, Array<SavedDeparture>];
 typedef Json as Dictionary<String, Object?>;

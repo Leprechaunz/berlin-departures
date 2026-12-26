@@ -36,14 +36,25 @@ module Favorites {
         return -1;
     }
 
-    function contains(stop as Stop) as Boolean {
-        return indexOf(load(), stop) >= 0;
+    function find(stop as Stop) as Stop? {
+        var list = load();
+        var index = indexOf(list, stop);
+        return index >= 0 ? list[index] : null;
     }
 
+    // Removes the stop, or moves it to another platform if that one is given
     function toggle(stop as Stop) as Boolean {
         var list = load();
         var openMenu = menu;
         var index = indexOf(list, stop);
+        if (index >= 0 && !list[index].isSamePlatform(stop)) {
+            list[index] = stop;
+            save(list);
+            if (openMenu != null) {
+                openMenu.updateItem(stopItem(Stop.fromArray(stop.toArray())), index);
+            }
+            return true;
+        }
         if (index >= 0) {
             list.remove(list[index]);
             if (openMenu != null) {

@@ -32,7 +32,7 @@ module Bvg {
     }
 
     function requestDepartures(client as HttpClient, stopId as String, results as Number,
-            from as Number?, callback as ResponseCallback) as Void {
+            from as Number?, platform as String?, callback as ResponseCallback) as Void {
         var params = {
             "duration" => "60",
             "results" => results.toString(),
@@ -41,7 +41,22 @@ module Bvg {
         if (from != null) {
             params.put("when", from.toString());
         }
+        var others = platform != null ? otherProducts(platform) : [] as Array<String>;
+        for (var i = 0; i < others.size(); i++) {
+            params.put(others[i], "false");
+        }
         request(client, "/stops/" + stopId + "/departures", params, callback);
+    }
+
+    // What never stops at a platform. "Pos. 7" is on the street, "1 (U2)" is an underground line
+    function otherProducts(platform as String) as Array<String> {
+        if (platform.find("Pos") != null) {
+            return ["suburban", "subway", "regional", "express"];
+        }
+        if (platform.find("(U") != null) {
+            return ["suburban", "bus", "tram", "ferry", "regional", "express"];
+        }
+        return [] as Array<String>;
     }
 
     function parseNearby(list as JsonList) as Array<Stop> {

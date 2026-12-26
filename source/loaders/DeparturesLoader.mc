@@ -3,12 +3,14 @@ import Toybox.Lang;
 
 (:glance)
 class DeparturesLoader {
+    private const SEARCH_PARTS = 4;
     private var client as HttpClient;
     private var stop as Stop;
     // Answers of 15 KB were rejected in the simulator, these sizes stay near 10 KB
     private var results as Number = 8;
     private var backupResults as Number = 4;
     private var parts as Number = 3; // enough for a few departures on each platform
+    private var platform as String? = null; // null for all
     private var part as Number = 0;
     private var from as Number? = null;
     private var seen as Array<String> = [] as Array<String>;
@@ -28,6 +30,12 @@ class DeparturesLoader {
         self.results = results;
         self.backupResults = backupResults;
         parts = 1;
+    }
+
+    // Loads on until there are enough departures on one platform
+    function search(platform as String) as Void {
+        self.platform = platform;
+        parts = SEARCH_PARTS;
     }
 
     function start(onDone as DeparturesCallback, onError as ErrorCallback) as Void {
@@ -61,7 +69,7 @@ class DeparturesLoader {
             firstPart = null;
             Transitous.requestDepartures(client, stop, backupResults, null, method(:onBackupDepartures));
         } else {
-            Bvg.requestDepartures(client, id, results, from, method(:onDepartures));
+            Bvg.requestDepartures(client, id, results, from, platform, method(:onDepartures));
         }
     }
 
@@ -126,8 +134,10 @@ class DeparturesLoader {
         var until = Bvg.completeUntil(list, results);
         collected.addAll(Bvg.parseDepartures(Bvg.newDepartures(list, until, seen)));
         part++;
-        var isLast = until == null || part >= parts;
-        if (isLast || !delivered) {
+        var wanted = platform;
+        var found = wanted != null ? Platforms.on(wanted, collected).size() : 0;
+        var isLast = until == null || part >= parts || found >= Draw.ENOUGH;
+        if (isLast || (!delivered && (wanted == null || found > 0))) {
             deliver(collected, false);
         }
         if (until != null && !isLast && onDone != null) {

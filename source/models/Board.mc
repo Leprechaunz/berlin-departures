@@ -24,10 +24,12 @@ class Board {
     }
 
     // The glance shows the first favorite, so other stops must not replace it
-    static function remember(stop as Stop, departures as Array<Departure>) as Void {
+    static function remember(stop as Stop, departures as Array<Departure>, fromBackup as Boolean) as Void {
         var favorites = Favorites.load();
         if (favorites.size() == 0 || favorites[0].isSame(stop)) {
-            new Board(stop, departures, Time.now().value()).save();
+            var shown = favorites.size() == 0 ? stop : favorites[0];
+            var chosen = Platforms.chosen(shown.platform, departures, fromBackup);
+            new Board(shown, chosen, Time.now().value()).save();
         }
     }
 
