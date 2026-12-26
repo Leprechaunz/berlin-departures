@@ -1,6 +1,7 @@
 # Berlin Departures
 
-Live public transport departures around you, for the Garmin Forerunner 255 Music.
+Live public transport departures around you, for the Garmin Forerunner 255 series
+(255, 255 Music, 255S and 255S Music).
 
 - Main data source: [v6.bvg.transport.rest](https://v6.bvg.transport.rest/)
 - Backup for BVG outages: [Transitous](https://transitous.org/), data [sources](https://transitous.org/sources/)

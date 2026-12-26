@@ -89,7 +89,7 @@ class DeparturesView extends WatchUi.View {
         }
         if (error != null) {
             dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, shown.size() == 0 ? height / 2 : height * 91 / 100,
+            dc.drawText(cx, shown.size() == 0 ? height / 2 : height * 87 / 100,
                 Graphics.FONT_XTINY, error, center);
         } else {
             var footer = fromBackup ? "Transitous" : "";
@@ -100,7 +100,7 @@ class DeparturesView extends WatchUi.View {
                 footer = Format.text(Rez.Strings.SaveHint);
             }
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, height * 91 / 100, Graphics.FONT_XTINY, footer, center);
+            dc.drawText(cx, height * 87 / 100, Graphics.FONT_XTINY, footer, center);
         }
     }
 
