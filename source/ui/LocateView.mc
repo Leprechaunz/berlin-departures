@@ -1,88 +1,50 @@
 import Toybox.Graphics;
 import Toybox.Lang;
-import Toybox.Position;
 import Toybox.WatchUi;
 
 class LocateView extends WatchUi.View {
-    enum {
-        LOCATING,
-        LOADING,
-        FAILED
-    }
-
-    private var state as Number = LOCATING;
-    private var message as String = "";
-    private var lat as Float or Double = 0.0;
-    private var lon as Float or Double = 0.0;
+    private var locator as Locator;
     private var loader as StopsLoader;
+    private var place as Place? = null;
+    private var error as String? = null;
 
-    function initialize() {
+    function initialize(locator as Locator) {
         View.initialize();
+        self.locator = locator;
         loader = new StopsLoader(new HttpClient());
     }
 
     function onShow() as Void {
-        if (state == LOCATING) {
-            startGps();
-        } else if (state == LOADING) {
+        locator.listen(method(:onPlace));
+        loadStops();
+    }
+
+    function onHide() as Void {
+        locator.unlisten();
+        loader.cancel();
+    }
+
+    function onPlace(found as Place) as Void {
+        // While loading, the list itself reacts to the new place
+        if (place == null || error != null) {
             loadStops();
         }
     }
 
-    function onHide() as Void {
-        stopGps();
-        loader.cancel();
-    }
-
-    function onStart() {
-        if (state == LOCATING) {
-            if (!usePosition(Position.getInfo().position)) {
-                message = Format.text(Rez.Strings.NoLastPosition);
-                WatchUi.requestUpdate();
-            }
-        } else if (state == FAILED) {
-            state = LOCATING;
-            message = "";
-            startGps();
-            WatchUi.requestUpdate();
+    function loadStops() as Void {
+        place = locator.lastPlace();
+        error = null;
+        if (place != null) {
+            loader.start(place.lat, place.lon, method(:showStops), method(:fail));
         }
-    }
-
-    private function startGps() {
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
-    }
-
-    private function stopGps() {
-        Position.enableLocationEvents(Position.LOCATION_DISABLE, method(:onPosition));
-    }
-
-    function onPosition(info as Position.Info) as Void {
-        var accuracy = info.accuracy;
-        if (state == LOCATING && accuracy != null && accuracy >= Position.QUALITY_POOR) {
-            usePosition(info.position);
-        }
-    }
-
-    private function usePosition(position) {
-        if (position == null) {
-            return false;
-        }
-        var degrees = position.toDegrees();
-        // The watch reports 180/180 when it has no position at all
-        if (degrees[0] > 90 || degrees[0] < -90 || degrees[1] >= 180) {
-            return false;
-        }
-        stopGps();
-        lat = degrees[0];
-        lon = degrees[1];
-        state = LOADING;
-        loadStops();
         WatchUi.requestUpdate();
-        return true;
     }
 
-    private function loadStops() as Void {
-        loader.start(lat, lon, method(:showStops), method(:fail));
+    function retry() as Void {
+        if (error != null) {
+            locator.start();
+            loadStops();
+        }
     }
 
     function showStops(stops as Array<Stop>) as Void {
@@ -90,32 +52,24 @@ class LocateView extends WatchUi.View {
             fail(Format.text(Rez.Strings.NoStops));
             return;
         }
-        var menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Stops)});
-        for (var i = 0; i < stops.size(); i++) {
-            menu.addItem(Favorites.stopItem(stops[i]));
-        }
-        menu.addItem(new WatchUi.MenuItem(Format.text(Rez.Strings.SearchAgain),
-            Transitous.isActive() ? Format.text(Rez.Strings.DataSource) : null, "refresh", {}));
-        WatchUi.switchToView(menu, new StopsDelegate(), WatchUi.SLIDE_LEFT);
+        var menu = new StopsMenu(new HttpClient(), locator, place, stops);
+        WatchUi.switchToView(menu, new StopsDelegate(menu), WatchUi.SLIDE_LEFT);
     }
 
     function fail(message as String) as Void {
-        state = FAILED;
-        self.message = message;
+        error = message;
         WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Dc) as Void {
-        var title = Format.text(Rez.Strings.FindingGps);
-        var hint = Format.text(Rez.Strings.LastPositionHint);
-        if (state == LOADING) {
-            title = Format.text(Rez.Strings.LoadingStops);
-            hint = "";
-        } else if (state == FAILED) {
-            title = message;
+        var title = Format.text(Rez.Strings.LoadingStops);
+        var hint = "";
+        if (error != null) {
+            title = error;
             hint = Format.text(Rez.Strings.RetryHint);
-        } else if (!message.equals("")) {
-            hint = message;
+        } else if (place == null) {
+            title = Format.text(Rez.Strings.FindingGps);
+            hint = Format.text(Rez.Strings.NoLastPosition);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
@@ -130,32 +84,15 @@ class LocateView extends WatchUi.View {
 }
 
 class LocateDelegate extends WatchUi.BehaviorDelegate {
-    private var view;
+    private var view as LocateView;
 
-    function initialize(view) {
+    function initialize(view as LocateView) {
         BehaviorDelegate.initialize();
         self.view = view;
     }
 
     function onSelect() as Boolean {
-        view.onStart();
+        view.retry();
         return true;
-    }
-}
-
-class StopsDelegate extends WatchUi.Menu2InputDelegate {
-    function initialize() {
-        Menu2InputDelegate.initialize();
-    }
-
-    function onSelect(item as MenuItem) as Void {
-        var stop = item.getId();
-        if (stop instanceof Lang.String) {
-            var view = new LocateView();
-            WatchUi.switchToView(view, new LocateDelegate(view), WatchUi.SLIDE_RIGHT);
-        } else {
-            var view = new DeparturesView(stop as Stop);
-            WatchUi.pushView(view, new DeparturesDelegate(view), WatchUi.SLIDE_LEFT);
-        }
     }
 }

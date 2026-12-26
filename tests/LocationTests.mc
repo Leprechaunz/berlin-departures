@@ -1,0 +1,57 @@
+import Toybox.Lang;
+import Toybox.Position;
+import Toybox.Test;
+import Toybox.Time;
+
+(:test)
+class FakeListener {
+    var place as Place? = null;
+    var calls as Number = 0;
+
+    function onPlace(place as Place) as Void {
+        calls++;
+        self.place = place;
+    }
+}
+
+(:test)
+function testLocator(logger as Logger) as Boolean {
+    var locator = new Locator();
+    var listener = new FakeListener();
+    locator.listen(listener.method(:onPlace));
+    locator.onPosition(Fakes.position(180.0, 180.0, Position.QUALITY_GOOD));
+    locator.onPosition(Fakes.position(52.5, 13.4, Position.QUALITY_LAST_KNOWN));
+    Test.assertEqual(listener.calls, 0);
+    locator.onPosition(Fakes.position(52.5, 13.4, Position.QUALITY_POOR));
+    Test.assertEqual(listener.calls, 1);
+    locator.onPosition(Fakes.position(52.6, 13.4, Position.QUALITY_POOR));
+    Test.assertEqual(listener.calls, 1);
+    locator.onPosition(Fakes.position(52.7, 13.4, Position.QUALITY_GOOD));
+    Test.assertEqual(listener.calls, 2);
+    Test.assert(listener.place.lat > 52.69);
+    locator.stop();
+    return true;
+}
+
+(:test)
+function testStopsFollowThePlace(logger as Logger) as Boolean {
+    var client = new FakeClient();
+    var now = Time.now().value();
+    Transitous.deactivate();
+    var stop = new Stop("1", "Old", null, 52.5, 13.4);
+    var menu = new StopsMenu(client, new Locator(), new Place(52.5, 13.4, now - 9000), [stop] as Array<Stop>);
+    menu.onPlace(new Place(52.5005, 13.4, now));
+    Test.assertEqual(client.urls.size(), 0);
+    menu.onPlace(new Place(52.5215, 13.4113, now));
+    client.assertLast(1, "locations/nearby");
+    client.answer(-104, null);
+    Test.assertEqual(menu.getItem(0).getLabel(), "Old");
+    menu.onPlace(new Place(52.5215, 13.4113, now));
+    client.answer(200, [Fakes.bvgStop()]);
+    Test.assertEqual(menu.getItem(0).getLabel(), "S+U Alexanderplatz Bhf");
+    Test.assertEqual(menu.getItem(1).getId(), "refresh");
+    Test.assert(menu.getItem(2) == null);
+    menu.onPlace(new Place(52.5216, 13.4113, now));
+    Test.assertEqual(client.urls.size(), 2);
+    return true;
+}

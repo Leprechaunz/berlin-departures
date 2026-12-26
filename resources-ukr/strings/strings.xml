@@ -1,12 +1,14 @@
 <strings>
     <string id="FindingGps">Пошук GPS...</string>
-    <string id="LastPositionHint">START: останнє місце</string>
     <string id="NoLastPosition">Місце невідоме</string>
     <string id="LoadingStops">Шукаю зупинки...</string>
     <string id="RetryHint">START: повторити</string>
     <string id="NoStops">Немає зупинок</string>
     <string id="Stops">Зупинки</string>
-    <string id="SearchAgain">Шукати знову</string>
+    <string id="UpdatePosition">Оновити місце</string>
+    <string id="PositionAge">GPS $1$ тому</string>
+    <string id="Hours">год</string>
+    <string id="Days">дн</string>
     <string id="DataSource">Дані: transitous.org/sources</string>
     <string id="Favorites">Обране</string>
     <string id="NearbyStops">Поруч</string>

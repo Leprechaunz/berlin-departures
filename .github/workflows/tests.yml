@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [fr255, fr255m, fr255s, fr255sm]
+    name: ${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@v7
+      # Community image with the Connect IQ SDK and simulator, pinned to v2.11.0.
+      # It signs the tests with a temporary key.
+      - run: >
+          docker run --rm -v "$PWD:/app" -w /app
+          ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
+          ${{ matrix.device }}

@@ -10,6 +10,7 @@ Live public transport departures around you, for the Garmin Forerunner 255 serie
 
 - Stop lists: UP and DOWN move, START opens
 - Departures: UP and DOWN turn pages, START reloads, holding UP saves or removes the stop
+- Nearby stops start with the last known position. GPS runs in the background and the list follows it
 - With at least one saved stop the app starts with the favorites
 
 ## Languages
@@ -20,6 +21,7 @@ the `resources*` folders.
 ## Code
 
 - `source/ui`: screens, menus and buttons
+- `source/location`: GPS search in the background
 - `source/loaders`: load data and switch to the backup during an outage
 - `source/api`: requests and answers of BVG and Transitous, with shared helpers
 - `source/models`: the `Stop` and `Departure` classes
@@ -35,3 +37,9 @@ the `resources*` folders.
     "$SDK/bin/monkeyc" -f monkey.jungle -d fr255m -o bin/tests.prg -y ../developer_key.der -t
     open "$SDK/bin/ConnectIQ.app"
     "$SDK/bin/monkeydo" bin/tests.prg fr255m -t
+
+## Releases
+
+1. Raise `version` in `manifest.xml` and `USER_AGENT` in `Transitous.mc`, then push.
+2. Create a GitHub release with the tag `v<version>`. GitHub Actions runs the tests and attaches the signed `.iq`.
+3. Upload the `.iq` in the [Garmin developer dashboard](https://apps.garmin.com/developer/dashboard), Garmin has no API for this.

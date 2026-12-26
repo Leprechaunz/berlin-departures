@@ -1,12 +1,14 @@
 <strings>
     <string id="FindingGps">Suche GPS...</string>
-    <string id="LastPositionHint">START: letzte Position</string>
     <string id="NoLastPosition">Keine letzte Position</string>
     <string id="LoadingStops">Lade Haltestellen...</string>
     <string id="RetryHint">START: erneut</string>
     <string id="NoStops">Keine Haltestellen</string>
     <string id="Stops">Haltestellen</string>
-    <string id="SearchAgain">Neu suchen</string>
+    <string id="UpdatePosition">Position neu</string>
+    <string id="PositionAge">GPS vor $1$</string>
+    <string id="Hours">h</string>
+    <string id="Days">T</string>
     <string id="DataSource">Daten: transitous.org/sources</string>
     <string id="Favorites">Favoriten</string>
     <string id="NearbyStops">In der Nähe</string>

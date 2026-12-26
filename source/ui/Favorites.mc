@@ -79,14 +79,17 @@ module Favorites {
 }
 
 class FavoritesDelegate extends WatchUi.Menu2InputDelegate {
-    function initialize() {
+    private var locator as Locator;
+
+    function initialize(locator as Locator) {
         Menu2InputDelegate.initialize();
+        self.locator = locator;
     }
 
     function onSelect(item as MenuItem) as Void {
         var stop = item.getId();
         if (stop instanceof Lang.String) {
-            var view = new LocateView();
+            var view = new LocateView(locator);
             WatchUi.pushView(view, new LocateDelegate(view), WatchUi.SLIDE_LEFT);
         } else {
             var view = new DeparturesView(stop as Stop);

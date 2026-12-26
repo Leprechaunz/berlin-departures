@@ -19,6 +19,19 @@ module Format {
         return name;
     }
 
+    function age(seconds as Number) as String {
+        var value = seconds / 60;
+        var unit = Rez.Strings.Minutes;
+        if (value >= 48 * 60) {
+            value = value / (24 * 60);
+            unit = Rez.Strings.Days;
+        } else if (value >= 60) {
+            value = value / 60;
+            unit = Rez.Strings.Hours;
+        }
+        return Lang.format(text(Rez.Strings.PositionAge), [value + " " + text(unit)]);
+    }
+
     // "2026-12-25T17:19:00+01:00" -> Unix time in seconds
     function parseTime(s as String) as Number {
         var utc = Time.Gregorian.moment({

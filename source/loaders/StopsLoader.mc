@@ -35,9 +35,13 @@ class StopsLoader {
     }
 
     function cancel() as Void {
+        forget();
+        client.cancelAll();
+    }
+
+    function forget() as Void {
         onDone = null;
         onError = null;
-        client.cancelAll();
     }
 
     function onNearby(code, data) {

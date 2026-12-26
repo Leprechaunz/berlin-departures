@@ -17,3 +17,11 @@ function testShortName(logger as Logger) as Boolean {
     Test.assertEqual(Format.shortName("Frankfurt (Oder)"), "Frankfurt (Oder)");
     return true;
 }
+
+(:test)
+function testAge(logger as Logger) as Boolean {
+    Test.assert(Format.age(300).find("5 " + Format.text(Rez.Strings.Minutes)) != null);
+    Test.assert(Format.age(3 * 3600 + 59).find("3 " + Format.text(Rez.Strings.Hours)) != null);
+    Test.assert(Format.age(5 * 86400).find("5 " + Format.text(Rez.Strings.Days)) != null);
+    return true;
+}

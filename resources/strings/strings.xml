@@ -1,13 +1,15 @@
 <strings>
     <string id="AppName">Berlin Departures</string>
     <string id="FindingGps">Finding GPS...</string>
-    <string id="LastPositionHint">START: last position</string>
     <string id="NoLastPosition">No last position</string>
     <string id="LoadingStops">Loading stops...</string>
     <string id="RetryHint">START: retry</string>
     <string id="NoStops">No stops nearby</string>
     <string id="Stops">Stops</string>
-    <string id="SearchAgain">Search again</string>
+    <string id="UpdatePosition">Update position</string>
+    <string id="PositionAge">GPS $1$ ago</string>
+    <string id="Hours">h</string>
+    <string id="Days">d</string>
     <string id="DataSource">Data: transitous.org/sources</string>
     <string id="Favorites">Favorites</string>
     <string id="NearbyStops">Nearby stops</string>

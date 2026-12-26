@@ -7,7 +7,7 @@ import Toybox.Time;
 module Transitous {
     const BASE_URL = "https://api.transitous.org/api";
     // TODO before publishing: add a contact (website or e-mail), the policy requires it
-    const USER_AGENT = "BerlinDepartures/0.1.2";
+    const USER_AGENT = "BerlinDepartures/0.1.3";
     const ACTIVE_SECONDS = 300;
 
     var activeUntil as Number = 0;

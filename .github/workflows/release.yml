@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Compare the tag with the app version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(sed -n 's/.*<iq:application.* version="\([^"]*\)".*/\1/p' manifest.xml)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in manifest.xml"
+            exit 1
+          fi
+
+      # The community image gets the signing key, so it runs without network access
+      - name: Build
+        env:
+          DEVELOPER_KEY: ${{ secrets.DEVELOPER_KEY }}
+        run: |
+          if [ -z "$DEVELOPER_KEY" ]; then
+            echo "::error::The secret DEVELOPER_KEY is missing"
+            exit 1
+          fi
+          mkdir "$RUNNER_TEMP/key"
+          echo "$DEVELOPER_KEY" | base64 -d > "$RUNNER_TEMP/key/key.der"
+          docker pull -q "$IMAGE"
+          docker run --rm --network none -v "$PWD:/app" -v "$RUNNER_TEMP/key:/key:ro" -w /app \
+            --entrypoint monkeyc "$IMAGE" \
+            -e -f monkey.jungle -o bin/BerlinDepartures.iq -y /key/key.der -r -l 1
+          rm -r "$RUNNER_TEMP/key"
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" bin/BerlinDepartures.iq --clobber --repo "$GITHUB_REPOSITORY"
+
+env:
+  IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f

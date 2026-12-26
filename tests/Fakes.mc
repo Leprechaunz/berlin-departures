@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Position;
 import Toybox.Test;
 
 (:test)
@@ -68,6 +69,13 @@ class FakeScreen {
 
 (:test)
 module Fakes {
+    function position(lat, lon, accuracy) as Position.Info {
+        var info = new Position.Info();
+        info.position = new Position.Location({:latitude => lat, :longitude => lon, :format => :degrees});
+        info.accuracy = accuracy;
+        return info;
+    }
+
     function bvgStop() {
         return {"id" => "900100003", "name" => "S+U Alexanderplatz Bhf (Berlin)", "distance" => 138,
             "location" => {"latitude" => 52.5215, "longitude" => 13.4113}};
