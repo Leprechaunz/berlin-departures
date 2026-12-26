@@ -16,8 +16,18 @@ class FakeListener {
 }
 
 (:test)
+class QuietLocator extends Locator {
+    function initialize() {
+        Locator.initialize();
+    }
+
+    protected function showToast() as Void {
+    }
+}
+
+(:test)
 function testLocator(logger as Logger) as Boolean {
-    var locator = new Locator();
+    var locator = new QuietLocator();
     var listener = new FakeListener();
     locator.listen(listener.method(:onPlace));
     locator.onPosition(Fakes.position(180.0, 180.0, Position.QUALITY_GOOD));
@@ -40,7 +50,7 @@ function testStopsFollowThePlace(logger as Logger) as Boolean {
     var now = Time.now().value();
     Transitous.deactivate();
     var stop = new Stop("1", "Old", null, 52.5, 13.4);
-    var menu = new StopsMenu(client, new Locator(), new Place(52.5, 13.4, now - 9000), [stop] as Array<Stop>);
+    var menu = new StopsMenu(client, new QuietLocator(), new Place(52.5, 13.4, now - 9000), [stop] as Array<Stop>);
     menu.onPlace(new Place(52.5005, 13.4, now));
     Assert.equal(client.urls.size(), 0);
     menu.onPlace(new Place(52.5215, 13.4113, now));
@@ -54,5 +64,18 @@ function testStopsFollowThePlace(logger as Logger) as Boolean {
     Test.assert(menu.getItem(2) == null);
     menu.onPlace(new Place(52.5216, 13.4113, now));
     Assert.equal(client.urls.size(), 2);
+    return true;
+}
+
+(:test)
+function testBerlinIsReplacedByTheFirstFix(logger as Logger) as Boolean {
+    var client = new FakeClient();
+    Transitous.deactivate();
+    var stop = new Stop("1", "Old", null, 52.5, 13.4);
+    var menu = new StopsMenu(client, new QuietLocator(), Place.berlin(), [stop] as Array<Stop>);
+    menu.onPlace(new Place(52.4751, 13.3653, Time.now().value()));
+    client.assertLast(1, "locations/nearby");
+    client.answer(200, [Fakes.bvgStop()]);
+    Assert.equal(Fakes.label(menu, 0), "S+U Alexanderplatz Bhf");
     return true;
 }

@@ -8,13 +8,21 @@ class Locator {
 
     private var place as Place? = null;
     private var searching as Boolean = false;
+    private var announced as Boolean = false;
     private var listener as PlaceCallback? = null;
 
     function start() as Void {
         if (!searching) {
             searching = true;
+            announced = false;
             Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
         }
+    }
+
+    function searchAgain() as Void {
+        start();
+        announced = false;
+        announce();
     }
 
     function stop() as Void {
@@ -30,6 +38,7 @@ class Locator {
         if (known == null || isOld(known)) {
             start();
         }
+        announce();
     }
 
     function unlisten() as Void {
@@ -65,6 +74,18 @@ class Locator {
         if (callback != null) {
             callback.invoke(found);
         }
+    }
+
+    // Call it only from a visible screen: a toast without one crashes the simulator
+    function announce() as Void {
+        if (searching && !announced) {
+            announced = true;
+            showToast();
+        }
+    }
+
+    protected function showToast() as Void {
+        Toast.show(Rez.Strings.FindingGps);
     }
 
     private function toPlace(info as Position.Info) as Place? {

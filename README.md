@@ -15,7 +15,7 @@ Data sources:
 
 - Stop lists: UP and DOWN move, START opens
 - Departures: UP and DOWN turn pages, START reloads, holding UP saves or removes the stop
-- Nearby stops start with the last known position. GPS runs in the background and the list follows it
+- Nearby stops start with the last known position, or with the centre of Berlin if there is none. GPS runs in the background and the list follows it
 - Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
 - With at least one saved stop the app starts with the favorites
 

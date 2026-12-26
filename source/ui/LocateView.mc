@@ -5,12 +5,13 @@ import Toybox.WatchUi;
 class LocateView extends WatchUi.View {
     private var locator as Locator;
     private var loader as StopsLoader;
-    private var place as Place? = null;
+    private var place as Place;
     private var error as String? = null;
 
     function initialize(locator as Locator) {
         View.initialize();
         self.locator = locator;
+        place = Place.berlin();
         loader = new StopsLoader(new HttpClient());
     }
 
@@ -26,35 +27,34 @@ class LocateView extends WatchUi.View {
 
     function onPlace(found as Place) as Void {
         // While loading, the list itself reacts to the new place
-        if (place == null || error != null) {
+        if (error != null) {
             loadStops();
         }
     }
 
     function loadStops() as Void {
         var latest = locator.lastPlace();
-        place = latest;
-        error = null;
         if (latest != null) {
-            loader.start(latest.lat, latest.lon, method(:showStops), method(:fail));
+            place = latest;
         }
+        error = null;
+        loader.start(place.lat, place.lon, method(:showStops), method(:fail));
         WatchUi.requestUpdate();
     }
 
     function retry() as Void {
         if (error != null) {
-            locator.start();
+            locator.searchAgain();
             loadStops();
         }
     }
 
     function showStops(stops as Array<Stop>) as Void {
-        var shown = place;
-        if (shown == null || stops.size() == 0) {
+        if (stops.size() == 0) {
             fail(Format.text(Rez.Strings.NoStops));
             return;
         }
-        var menu = new StopsMenu(new HttpClient(), locator, shown, stops);
+        var menu = new StopsMenu(new HttpClient(), locator, place, stops);
         WatchUi.switchToView(menu, new StopsDelegate(menu), WatchUi.SLIDE_LEFT);
     }
 
@@ -69,9 +69,6 @@ class LocateView extends WatchUi.View {
         if (error != null) {
             title = error;
             hint = Format.text(Input.hasUpButton() ? Rez.Strings.RetryHint : Rez.Strings.RetryHintTouch);
-        } else if (place == null) {
-            title = Format.text(Rez.Strings.FindingGps);
-            hint = Format.text(Rez.Strings.NoLastPosition);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);

@@ -107,9 +107,7 @@ class DeparturesView extends WatchUi.View {
     function toggleFavorite() as Void {
         favorite = Favorites.toggle(stop);
         showHint = false;
-        if (WatchUi has :showToast) {
-            WatchUi.showToast(Format.text(favorite ? Rez.Strings.Saved : Rez.Strings.Removed), null);
-        }
+        Toast.show(favorite ? Rez.Strings.Saved : Rez.Strings.Removed);
         WatchUi.requestUpdate();
     }
 

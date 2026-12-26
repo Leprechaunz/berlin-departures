@@ -37,9 +37,7 @@ class StopsMenu extends WatchUi.Menu2 {
     }
 
     function searchGps() as Void {
-        locator.start();
-        setTitle(Format.text(Rez.Strings.FindingGps));
-        WatchUi.requestUpdate();
+        locator.searchAgain();
     }
 
     function onPlace(found as Place) as Void {
@@ -81,8 +79,13 @@ class StopsMenu extends WatchUi.Menu2 {
     }
 
     private function updateTitle() as Void {
-        setTitle(locator.isOld(place)
-            ? Format.age(Time.now().value() - place.time) : Format.text(Rez.Strings.Stops));
+        if (place.time == 0) {
+            setTitle(Format.text(Rez.Strings.Berlin));
+        } else if (locator.isOld(place)) {
+            setTitle(Format.age(Time.now().value() - place.time));
+        } else {
+            setTitle(Format.text(Rez.Strings.Stops));
+        }
         WatchUi.requestUpdate();
     }
 
