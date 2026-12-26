@@ -1,3 +1,5 @@
+<img src="docs/logo.png" width="96" alt="Berlin Departures logo">
+
 # Berlin Departures
 
 Live public transport departures around you, for Garmin watches:
