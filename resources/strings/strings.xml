@@ -1,11 +1,11 @@
 <strings>
-    <string id="AppName">Berlin Departures</string>
+    <string id="AppName" scope="glance">Berlin Departures</string>
     <string id="FindingGps">Finding GPS...</string>
     <string id="Berlin">Berlin, GPS...</string>
     <string id="LoadingStops">Loading stops...</string>
     <string id="RetryHint">START: retry</string>
     <string id="RetryHintTouch">Tap: retry</string>
-    <string id="NoStops">No stops nearby</string>
+    <string id="NoStops" scope="glance">No stops nearby</string>
     <string id="Stops">Stops</string>
     <string id="UpdatePosition">Update position</string>
     <string id="PositionAge">GPS $1$ ago</string>
@@ -14,16 +14,16 @@
     <string id="DataSource">Data: transitous.org/sources</string>
     <string id="Favorites">Favorites</string>
     <string id="NearbyStops">Nearby stops</string>
-    <string id="Loading">Loading...</string>
-    <string id="NoDepartures">No departures</string>
+    <string id="Loading" scope="glance">Loading...</string>
+    <string id="NoDepartures" scope="glance">No departures</string>
     <string id="SaveHint">Hold UP: save</string>
     <string id="SaveHintTouch">Hold screen: save</string>
     <string id="Saved">Saved</string>
     <string id="Removed">Removed</string>
-    <string id="Now">now</string>
-    <string id="Minutes">min</string>
-    <string id="Meters">m</string>
-    <string id="NoPhone">No phone</string>
-    <string id="ServiceDown">Service is down</string>
-    <string id="Error">Error</string>
+    <string id="Now" scope="glance">now</string>
+    <string id="Minutes" scope="glance">min</string>
+    <string id="Meters" scope="glance">m</string>
+    <string id="NoPhone" scope="glance">No phone</string>
+    <string id="ServiceDown" scope="glance">Service is down</string>
+    <string id="Error" scope="glance">Error</string>
 </strings>

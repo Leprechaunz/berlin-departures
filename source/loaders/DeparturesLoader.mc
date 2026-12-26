@@ -1,6 +1,7 @@
 import Toybox.Communications;
 import Toybox.Lang;
 
+(:glance)
 class DeparturesLoader {
     private var client as HttpClient;
     private var stop as Stop;
@@ -16,6 +17,11 @@ class DeparturesLoader {
     function initialize(client as HttpClient, stop as Stop) {
         self.client = client;
         self.stop = stop;
+    }
+
+    function limit(results as Number, backupResults as Number) as Void {
+        self.results = results;
+        self.backupResults = backupResults;
     }
 
     function start(onDone as DeparturesCallback, onError as ErrorCallback) as Void {
@@ -72,6 +78,7 @@ class DeparturesLoader {
         if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
             var stopTimes = data["stopTimes"] as JsonList;
             if (previous != null) {
+                firstPart = null;
                 previous.addAll(stopTimes);
                 deliver(Transitous.parseDepartures(previous, stop.id), true);
                 return;

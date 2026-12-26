@@ -4,7 +4,7 @@
     <string id="LoadingStops">Ищу остановки...</string>
     <string id="RetryHint">START: повторить</string>
     <string id="RetryHintTouch">Коснитесь: повторить</string>
-    <string id="NoStops">Нет остановок</string>
+    <string id="NoStops" scope="glance">Нет остановок</string>
     <string id="Stops">Остановки</string>
     <string id="UpdatePosition">Обновить место</string>
     <string id="PositionAge">GPS $1$ назад</string>
@@ -13,16 +13,16 @@
     <string id="DataSource">Данные: transitous.org/sources</string>
     <string id="Favorites">Избранное</string>
     <string id="NearbyStops">Рядом</string>
-    <string id="Loading">Загрузка...</string>
-    <string id="NoDepartures">Нет рейсов</string>
+    <string id="Loading" scope="glance">Загрузка...</string>
+    <string id="NoDepartures" scope="glance">Нет рейсов</string>
     <string id="SaveHint">UP долго: сохр.</string>
     <string id="SaveHintTouch">Держать: сохр.</string>
     <string id="Saved">Сохранено</string>
     <string id="Removed">Удалено</string>
-    <string id="Now">сейчас</string>
-    <string id="Minutes">мин</string>
-    <string id="Meters">м</string>
-    <string id="NoPhone">Нет телефона</string>
-    <string id="ServiceDown">Сбой сервиса</string>
-    <string id="Error">Ошибка</string>
+    <string id="Now" scope="glance">сейчас</string>
+    <string id="Minutes" scope="glance">мин</string>
+    <string id="Meters" scope="glance">м</string>
+    <string id="NoPhone" scope="glance">Нет телефона</string>
+    <string id="ServiceDown" scope="glance">Сбой сервиса</string>
+    <string id="Error" scope="glance">Ошибка</string>
 </strings>

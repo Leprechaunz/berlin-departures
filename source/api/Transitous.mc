@@ -4,9 +4,9 @@ import Toybox.Time;
 
 // Usage policy: open source, non-commercial, User-Agent with contact details,
 // visible link to https://transitous.org/sources/
+(:glance)
 module Transitous {
     const BASE_URL = "https://api.transitous.org/api";
-    // TODO before publishing: add a contact (website or e-mail), the policy requires it
     const USER_AGENT = "BerlinDepartures/1.0.0 (https://github.com/Leprechaunz/berlin-departures)";
     const ACTIVE_SECONDS = 300;
 

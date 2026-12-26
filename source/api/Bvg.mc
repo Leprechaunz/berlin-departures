@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:glance)
 module Bvg {
     const BASE_URL = "https://v6.bvg.transport.rest";
 
@@ -8,11 +9,12 @@ module Bvg {
         client.get(BASE_URL + path, params, {}, callback);
     }
 
-    function requestNearby(client as HttpClient, lat as Coordinate, lon as Coordinate, callback as ResponseCallback) as Void {
+    function requestNearby(client as HttpClient, lat as Coordinate, lon as Coordinate, results as Number,
+            callback as ResponseCallback) as Void {
         request(client, "/locations/nearby", {
             "latitude" => lat.format("%.4f"),
             "longitude" => lon.format("%.4f"),
-            "results" => "8",
+            "results" => results.toString(),
             "poi" => "false",
             "linesOfStops" => "false"
         }, callback);

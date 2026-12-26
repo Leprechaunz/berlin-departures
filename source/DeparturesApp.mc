@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+(:glance)
 class DeparturesApp extends Application.AppBase {
     private var locator as Locator;
 
@@ -10,6 +11,7 @@ class DeparturesApp extends Application.AppBase {
         locator = new Locator();
     }
 
+    (:typecheck(disableGlanceCheck))
     function getInitialView() as [Views] or [Views, InputDelegates] {
         locator.start();
         if (Favorites.load().size() > 0) {
@@ -17,6 +19,10 @@ class DeparturesApp extends Application.AppBase {
         }
         var view = new LocateView(locator);
         return [view, new LocateDelegate(view)];
+    }
+
+    function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {
+        return [new DeparturesGlance()];
     }
 
     function onStop(state as Dictionary?) as Void {

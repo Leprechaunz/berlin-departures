@@ -2,6 +2,7 @@ import Toybox.Lang;
 import Toybox.Time;
 import Toybox.WatchUi;
 
+(:glance)
 module Format {
     function text(id as ResourceId) as String {
         return WatchUi.loadResource(id) as String;
@@ -19,6 +20,7 @@ module Format {
         return name;
     }
 
+    (:typecheck(disableGlanceCheck))
     function age(seconds as Number) as String {
         var value = seconds / 60;
         var unit = Rez.Strings.Minutes;

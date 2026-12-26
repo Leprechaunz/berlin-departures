@@ -3,6 +3,8 @@ import Toybox.Lang;
 
 typedef Coordinate as Float or Double;
 typedef SavedStop as [String?, String, String?, Coordinate, Coordinate];
+typedef SavedDeparture as [String, Number, Number?];
+typedef SavedBoard as [Number, SavedStop, Array<SavedDeparture>];
 typedef Json as Dictionary<String, Object?>;
 typedef JsonList as Array<Json>;
 typedef Params as Dictionary<Object, Object>;

@@ -21,6 +21,7 @@ This is a private, non-commercial project. It is not affiliated with BVG, VBB or
 - Departures: UP and DOWN turn pages, START reloads, holding UP saves or removes the stop
 - Nearby stops start with the last known position, or with the centre of Berlin if there is none. GPS runs in the background and the list follows it
 - Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
+- The glance shows the next departures of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
 - With at least one saved stop the app starts with the favorites
 
 ## Languages
@@ -44,7 +45,7 @@ Questions and problems: [GitHub issues](https://github.com/Leprechaunz/berlin-de
 - `source/location`: GPS search in the background
 - `source/loaders`: load data and switch to the backup during an outage
 - `source/api`: requests and answers of BVG and Transitous, with shared helpers
-- `source/models`: the `Stop` and `Departure` classes
+- `source/models`: the `Stop`, `Departure` and other data classes
 - `tests`: unit tests, network answers are faked in `Fakes.mc`
 
 ## Build

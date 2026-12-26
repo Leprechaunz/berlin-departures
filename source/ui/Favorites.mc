@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+(:glance)
 module Favorites {
     const KEY = "favorites";
 
@@ -60,6 +61,7 @@ module Favorites {
         return index < 0;
     }
 
+    (:typecheck(disableGlanceCheck))
     function createMenu() as Menu2 {
         var newMenu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Favorites)});
         var list = load();
@@ -75,6 +77,7 @@ module Favorites {
         return new WatchUi.MenuItem(Format.shortName(stop.name), stop.note, stop, {});
     }
 
+    (:typecheck(disableGlanceCheck))
     function nearbyItem() as MenuItem {
         return new WatchUi.MenuItem(Format.text(Rez.Strings.NearbyStops), null, "nearby", {});
     }

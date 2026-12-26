@@ -3,6 +3,7 @@ import Toybox.Lang;
 
 // Both sources return stops as a top-level JSON array, which a watch may reject.
 // The second request of each source returns an object instead.
+(:glance)
 class StopsLoader {
     // An unreadable answer that took longer than this is an outage
     private const OUTAGE_MS = 7000;
@@ -10,6 +11,7 @@ class StopsLoader {
     private var client as HttpClient;
     private var lat as Coordinate = 0.0;
     private var lon as Coordinate = 0.0;
+    private var results as Number = 8;
     private var walkMinutes as Number = 5;
     // Cleared after use: a reference cycle with the screen would leak memory
     private var onDone as StopsCallback? = null;
@@ -17,6 +19,10 @@ class StopsLoader {
 
     function initialize(client as HttpClient) {
         self.client = client;
+    }
+
+    function limit(results as Number) as Void {
+        self.results = results;
     }
 
     function start(lat as Coordinate, lon as Coordinate,
@@ -29,7 +35,7 @@ class StopsLoader {
         if (Transitous.isActive()) {
             Transitous.requestNearby(client, lat, lon, method(:onBackupNearby));
         } else {
-            Bvg.requestNearby(client, lat, lon, method(:onNearby));
+            Bvg.requestNearby(client, lat, lon, results, method(:onNearby));
         }
     }
 

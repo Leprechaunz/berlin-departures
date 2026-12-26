@@ -3,6 +3,7 @@ import Toybox.Position;
 import Toybox.Time;
 
 // Searches for GPS in the background and stops after a good fix, to save the battery
+(:glance)
 class Locator {
     private const MAX_AGE = 300;
 

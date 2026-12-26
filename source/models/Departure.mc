@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:glance)
 class Departure {
     var line as String;
     var transport as Transport;

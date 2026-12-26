@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:glance)
 class Place {
     var lat as Coordinate;
     var lon as Coordinate;

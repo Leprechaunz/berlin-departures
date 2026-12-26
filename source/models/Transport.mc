@@ -1,3 +1,4 @@
+(:glance)
 enum Transport {
     TRANSPORT_BUS,
     TRANSPORT_TRAM,

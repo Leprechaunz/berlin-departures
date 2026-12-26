@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:glance)
 class Stop {
     var id as String?;
     var name as String;

@@ -2,6 +2,7 @@ import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.System;
 
+(:glance)
 module Http {
     function isTooLarge(code as Number) as Boolean {
         return code == Communications.NETWORK_RESPONSE_TOO_LARGE
@@ -29,6 +30,7 @@ module Http {
     }
 }
 
+(:glance)
 class HttpClient {
     private var startedAt as Number = 0;
 

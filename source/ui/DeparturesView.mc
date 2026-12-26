@@ -49,6 +49,7 @@ class DeparturesView extends WatchUi.View {
     function show(departures as Array<Departure>, fromBackup as Boolean) as Void {
         self.departures = departures;
         self.fromBackup = fromBackup;
+        Board.remember(stop, departures);
         error = null;
         WatchUi.requestUpdate();
     }
@@ -69,7 +70,7 @@ class DeparturesView extends WatchUi.View {
         dc.setColor(favorite ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, titleY, Graphics.FONT_XTINY,
-            fit(dc, stopName, Graphics.FONT_XTINY, 2 * halfWidth(dc, titleY)), center);
+            Draw.fit(dc, stopName, Graphics.FONT_XTINY, 2 * halfWidth(dc, titleY)), center);
 
         var now = Time.now().value();
         var shown = upcoming(now);
@@ -120,17 +121,8 @@ class DeparturesView extends WatchUi.View {
     }
 
     private function upcoming(now as Number) as Array<Departure> {
-        var result = [] as Array<Departure>;
         var loaded = departures;
-        if (loaded != null) {
-            for (var i = 0; i < loaded.size(); i++) {
-                var time = loaded[i].time;
-                if (time == null || time > now - 60) { // times are rounded to minutes
-                    result.add(loaded[i]);
-                }
-            }
-        }
-        return result;
+        return loaded == null ? [] as Array<Departure> : Draw.upcoming(loaded, now);
     }
 
     private function pageCount(list as Array<Departure>) as Number {
@@ -148,11 +140,10 @@ class DeparturesView extends WatchUi.View {
         var time = "X";
         var leavesAt = departure.time;
         if (leavesAt != null) {
-            var minutes = (leavesAt - now) / 60;
-            time = minutes <= 0 ? Format.text(Rez.Strings.Now) : minutes + "'";
+            time = Draw.minutes(leavesAt, now);
         }
 
-        dc.setColor(lineColor(departure.transport), Graphics.COLOR_TRANSPARENT);
+        dc.setColor(Draw.lineColor(departure.transport), Graphics.COLOR_TRANSPARENT);
         dc.drawText(x1, y, font, departure.line, left);
         dc.setColor(leavesAt == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
             Graphics.COLOR_TRANSPARENT);
@@ -162,35 +153,13 @@ class DeparturesView extends WatchUi.View {
         var textX = x1 + dc.getTextWidthInPixels(departure.line, font) + gap;
         var room = x2 - dc.getTextWidthInPixels(time, font) - gap - textX;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(textX, y, font, fit(dc, departure.direction, font, room), left);
-    }
-
-    private function lineColor(transport as Transport) as Number {
-        switch (transport) {
-            case TRANSPORT_BUS:
-                return 0xAA55FF;
-            case TRANSPORT_TRAM:
-                return Graphics.COLOR_RED;
-            default:
-                return Graphics.COLOR_BLUE;
-        }
+        dc.drawText(textX, y, font, Draw.fit(dc, departure.direction, font, room), left);
     }
 
     private function halfWidth(dc as Dc, y as Number) as Number {
         var r = dc.getWidth() / 2;
         var edge = (y > r ? y - r : r - y) + r / 13;
         return Math.sqrt(r * r - edge * edge).toNumber() - r / 32;
-    }
-
-    private function fit(dc as Dc, text as String, font as FontDefinition, width as Number) as String {
-        if (dc.getTextWidthInPixels(text, font) <= width) {
-            return text;
-        }
-        while (text.length() > 1
-            && dc.getTextWidthInPixels(text + "..", font) > width) {
-            text = Format.slice(text, 0, text.length() - 1);
-        }
-        return text + "..";
     }
 }
 
