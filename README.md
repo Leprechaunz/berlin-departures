@@ -9,7 +9,9 @@ Live public transport departures around you, for Garmin watches:
 Data sources:
 
 - Main data source: [v6.bvg.transport.rest](https://v6.bvg.transport.rest/)
-- Backup for BVG outages: [Transitous](https://transitous.org/), data [sources](https://transitous.org/sources/)
+- Backup for BVG outages: [Transitous](https://transitous.org/), data [sources](https://transitous.org/sources/), stops from [OpenStreetMap](https://www.openstreetmap.org/copyright)
+
+This is a private, non-commercial project. It is not affiliated with BVG, VBB or Garmin.
 
 ## Buttons
 
@@ -23,6 +25,16 @@ Data sources:
 
 The app follows the language of the watch: English, German, Russian or Ukrainian. The texts are in
 the `resources*` folders.
+
+## Privacy
+
+- To find stops nearby, the app sends the coordinates of the watch to v6.bvg.transport.rest, and during an outage to Transitous. The requests go through the phone, so these services also see its IP address
+- Saved stops stay on the watch
+- The author of the app receives no data. There are no accounts, ads or analytics
+
+## Contact
+
+Questions and problems: [GitHub issues](https://github.com/Leprechaunz/berlin-departures/issues)
 
 ## Code
 
@@ -49,3 +61,7 @@ the `resources*` folders.
 1. Raise `version` in `manifest.xml` and `USER_AGENT` in `Transitous.mc`, then push.
 2. Create a GitHub release with the tag `v<version>`. GitHub Actions runs the tests and attaches the signed `.iq`.
 3. Upload the `.iq` in the [Garmin developer dashboard](https://apps.garmin.com/developer/dashboard), Garmin has no API for this.
+
+## License
+
+[MIT](LICENSE)
