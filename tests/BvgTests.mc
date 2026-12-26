@@ -11,8 +11,8 @@ function testBvgDepartures(logger as Logger) as Boolean {
     Assert.equal(list[0].line, "U2");
     Assert.equal(list[0].direction, "Pankow");
     Assert.equal(list[0].time, 1798215540);
-    Assert.equal(list[0].transport, "");
-    Assert.equal(list[1].transport, "tram");
+    Assert.equal(list[0].transport, TRANSPORT_OTHER);
+    Assert.equal(list[1].transport, TRANSPORT_TRAM);
     Assert.equal(list[1].direction, "");
     Test.assert(list[1].time == null);
     return true;

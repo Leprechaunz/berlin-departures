@@ -47,7 +47,7 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     Assert.equal(own[0].time, 1798215540);
     var all = Transitous.parseDepartures(data, null);
     Assert.equal(all.size(), 2);
-    Assert.equal(all[1].transport, "tram");
+    Assert.equal(all[1].transport, TRANSPORT_TRAM);
     Test.assert(all[1].time == null);
     return true;
 }

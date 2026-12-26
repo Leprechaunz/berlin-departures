@@ -165,11 +165,11 @@ class DeparturesView extends WatchUi.View {
         dc.drawText(textX, y, font, fit(dc, departure.direction, font, room), left);
     }
 
-    private function lineColor(transport as String) as Number {
-        if (transport.equals("bus")) {
+    private function lineColor(transport as Transport) as Number {
+        if (transport == TRANSPORT_BUS) {
             return 0xAA55FF;
         }
-        return transport.equals("tram") ? Graphics.COLOR_RED : Graphics.COLOR_BLUE;
+        return transport == TRANSPORT_TRAM ? Graphics.COLOR_RED : Graphics.COLOR_BLUE;
     }
 
     private function halfWidth(dc as Dc, y as Number) as Number {

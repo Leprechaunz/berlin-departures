@@ -71,7 +71,7 @@ module Bvg {
             var time = item["when"] as String?;
             result.add(new Departure(
                 line["name"] as String,
-                Format.textOf(line, "product"),
+                Format.transport(Format.textOf(line, "product")),
                 Format.shortName(Format.textOf(item, "direction")),
                 time != null ? Format.parseTime(time) : null
             ));

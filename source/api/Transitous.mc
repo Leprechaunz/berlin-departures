@@ -135,7 +135,7 @@ module Transitous {
             }
             var departure = new Departure(
                 line,
-                Format.textOf(item, "mode").toLower(),
+                Format.transport(Format.textOf(item, "mode")),
                 Format.shortName(Format.textOf(item, "headsign")),
                 cancelled || time == null ? null : Format.parseTime(time)
             );

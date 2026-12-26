@@ -32,6 +32,15 @@ module Format {
         return Lang.format(text(Rez.Strings.PositionAge), [value + " " + text(unit)]);
     }
 
+    // BVG says "bus", Transitous says "BUS"
+    function transport(name as String) as Transport {
+        name = name.toLower();
+        if (name.equals("bus")) {
+            return TRANSPORT_BUS;
+        }
+        return name.equals("tram") ? TRANSPORT_TRAM : TRANSPORT_OTHER;
+    }
+
     // The text under this key, or "" if there is none
     function textOf(data as Json, key as String) as String {
         var value = data[key] as String?;

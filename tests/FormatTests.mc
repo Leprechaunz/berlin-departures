@@ -25,3 +25,12 @@ function testAge(logger as Logger) as Boolean {
     Test.assert(Format.age(5 * 86400).find("5 " + Format.text(Rez.Strings.Days)) != null);
     return true;
 }
+
+(:test)
+function testTransport(logger as Logger) as Boolean {
+    Assert.equal(Format.transport("bus"), TRANSPORT_BUS);
+    Assert.equal(Format.transport("BUS"), TRANSPORT_BUS);
+    Assert.equal(Format.transport("TRAM"), TRANSPORT_TRAM);
+    Assert.equal(Format.transport("subway"), TRANSPORT_OTHER);
+    return true;
+}
