@@ -17,6 +17,11 @@ module Format {
                     + slice(name, at + suffixes[i].length(), name.length());
             }
         }
+        var gap = name.find("  ");
+        while (gap != null) {
+            name = slice(name, 0, gap) + slice(name, gap + 1, name.length());
+            gap = name.find("  ");
+        }
         return name;
     }
 

@@ -15,6 +15,7 @@ function testShortName(logger as Logger) as Boolean {
     Assert.equal(Format.shortName("U Hermannplatz (Berlin)"), "U Hermannplatz");
     Assert.equal(Format.shortName("U Alexanderplatz (Berlin) [Tram]"), "U Alexanderplatz [Tram]");
     Assert.equal(Format.shortName("Frankfurt (Oder)"), "Frankfurt (Oder)");
+    Assert.equal(Format.shortName("U  Naturkundemuseum (Berlin)"), "U Naturkundemuseum");
     return true;
 }
 
