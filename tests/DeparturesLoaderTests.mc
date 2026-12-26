@@ -22,9 +22,9 @@ function testDeparturesTooLarge(logger as Logger) as Boolean {
     var client = new FakeClient();
     var screen = new FakeScreen();
     Fakes.startDepartures(client, screen, "900100003");
-    Test.assertEqual(client.params["results"], "8");
+    Fakes.assertEqual(client.params["results"], "8");
     client.answer(-402, null);
-    Test.assertEqual(client.params["results"], "4");
+    Fakes.assertEqual(client.params["results"], "4");
     client.assertLast(2, "bvg.transport.rest");
     Test.assert(!Transitous.isActive());
     return true;
@@ -39,7 +39,7 @@ function testDeparturesFromBackupDuringOutage(logger as Logger) as Boolean {
     client.assertLast(2, "transitous.org/api/v5/stoptimes");
     client.answer(200, Fakes.transitousDepartures("U2", "LATER|1"));
     Test.assertEqual(screen.departures.size(), 1);
-    Test.assertEqual(client.params["pageCursor"], "LATER|1");
+    Fakes.assertEqual(client.params["pageCursor"], "LATER|1");
     client.answer(200, Fakes.transitousDepartures("U5", "LATER|2"));
     Test.assertEqual(client.urls.size(), 3);
     Test.assertEqual(screen.departures.size(), 2);
@@ -73,7 +73,7 @@ function testDeparturesWhenBothSourcesFail(logger as Logger) as Boolean {
     Fakes.startDepartures(client, screen, "900100003");
     client.answer(503, null);
     client.answer(503, null);
-    Test.assertEqual(screen.error, Format.text(Rez.Strings.ServiceDown));
+    Fakes.assertEqual(screen.error, Format.text(Rez.Strings.ServiceDown));
     Test.assertEqual(client.urls.size(), 2);
     Test.assert(!Transitous.isActive());
     return true;
@@ -85,7 +85,7 @@ function testDeparturesWithoutPhoneDoNotUseBackup(logger as Logger) as Boolean {
     var screen = new FakeScreen();
     Fakes.startDepartures(client, screen, "900100003");
     client.answer(-104, null);
-    Test.assertEqual(screen.error, Format.text(Rez.Strings.NoPhone));
+    Fakes.assertEqual(screen.error, Format.text(Rez.Strings.NoPhone));
     Test.assertEqual(client.urls.size(), 1);
     return true;
 }

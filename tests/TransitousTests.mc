@@ -3,8 +3,8 @@ import Toybox.Test;
 
 (:test)
 function testBvgId(logger as Logger) as Boolean {
-    Test.assertEqual(Transitous.bvgId("de-VBB_de:11000:900078105::1"), "900078105");
-    Test.assertEqual(Transitous.bvgId("de-DELFI_de:12054:900230999"), "900230999");
+    Fakes.assertEqual(Transitous.bvgId("de-VBB_de:11000:900078105::1"), "900078105");
+    Fakes.assertEqual(Transitous.bvgId("de-DELFI_de:12054:900230999"), "900230999");
     Test.assert(Transitous.bvgId("de-DELFI_de:08111:6115") == null);
     Test.assert(Transitous.bvgId("node/9051626673") == null);
     Test.assert(Transitous.bvgId(null) == null);
@@ -26,9 +26,9 @@ function testTransitousStopsAreUnique(logger as Logger) as Boolean {
         {"id" => "de-VBB_de:11000:900016250::1", "name" => "Hasenheide (Berlin)", "lat" => 52.4874, "lon" => 13.4210}
     ], 52.487, 13.425);
     Test.assertEqual(stops.size(), 2);
-    Test.assertEqual(stops[0].id, "900078101");
-    Test.assertEqual(stops[0].note, "0 " + Format.text(Rez.Strings.Meters));
-    Test.assertEqual(stops[1].id, "900016250");
+    Fakes.assertEqual(stops[0].id, "900078101");
+    Fakes.assertEqual(stops[0].note, "0 " + Format.text(Rez.Strings.Meters));
+    Fakes.assertEqual(stops[1].id, "900016250");
     return true;
 }
 
@@ -44,7 +44,7 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     Test.assertEqual(own.size(), 1);
     Test.assertEqual(own[0].line, "RE2");
     Test.assertEqual(own[0].direction, "S+U Pankow");
-    Test.assertEqual(own[0].time, 1798215540);
+    Fakes.assertEqual(own[0].time, 1798215540);
     var all = Transitous.parseDepartures(data, null);
     Test.assertEqual(all.size(), 2);
     Test.assertEqual(all[1].transport, "tram");

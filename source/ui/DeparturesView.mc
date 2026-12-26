@@ -104,7 +104,7 @@ class DeparturesView extends WatchUi.View {
         }
     }
 
-    function toggleFavorite() {
+    function toggleFavorite() as Void {
         favorite = Favorites.toggle(stop);
         showHint = false;
         if (WatchUi has :showToast) {
@@ -113,7 +113,7 @@ class DeparturesView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
-    function turnPage(step) {
+    function turnPage(step as Number) as Void {
         var newPage = page + step;
         if (newPage >= 0 && newPage < pageCount(upcoming(Time.now().value()))) {
             page = newPage;
@@ -123,22 +123,23 @@ class DeparturesView extends WatchUi.View {
 
     private function upcoming(now as Number) as Array<Departure> {
         var result = [] as Array<Departure>;
-        if (departures != null) {
-            for (var i = 0; i < departures.size(); i++) {
-                var time = departures[i].time;
+        var loaded = departures;
+        if (loaded != null) {
+            for (var i = 0; i < loaded.size(); i++) {
+                var time = loaded[i].time;
                 if (time == null || time > now - 60) { // times are rounded to minutes
-                    result.add(departures[i]);
+                    result.add(loaded[i]);
                 }
             }
         }
         return result;
     }
 
-    private function pageCount(list) {
+    private function pageCount(list as Array<Departure>) as Number {
         return list.size() == 0 ? 1 : (list.size() + ROWS - 1) / ROWS;
     }
 
-    private function drawRow(dc as Dc, y as Number, departure as Departure, now as Number) {
+    private function drawRow(dc as Dc, y as Number, departure as Departure, now as Number) as Void {
         var font = Graphics.FONT_TINY;
         var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
         var right = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -147,14 +148,15 @@ class DeparturesView extends WatchUi.View {
         var x2 = dc.getWidth() / 2 + half;
 
         var time = "X";
-        if (departure.time != null) {
-            var minutes = (departure.time - now) / 60;
+        var leavesAt = departure.time;
+        if (leavesAt != null) {
+            var minutes = (leavesAt - now) / 60;
             time = minutes <= 0 ? Format.text(Rez.Strings.Now) : minutes + "'";
         }
 
         dc.setColor(lineColor(departure.transport), Graphics.COLOR_TRANSPARENT);
         dc.drawText(x1, y, font, departure.line, left);
-        dc.setColor(departure.time == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
+        dc.setColor(leavesAt == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(x2, y, font, time, right);
 
@@ -171,28 +173,28 @@ class DeparturesView extends WatchUi.View {
         return transport.equals("tram") ? Graphics.COLOR_RED : Graphics.COLOR_BLUE;
     }
 
-    private function halfWidth(dc, y) {
+    private function halfWidth(dc as Dc, y as Number) as Number {
         var r = dc.getWidth() / 2;
         var edge = (y > r ? y - r : r - y) + 10;
         return Math.sqrt(r * r - edge * edge).toNumber() - 4;
     }
 
-    private function fit(dc, text, font, width) {
+    private function fit(dc as Dc, text as String, font as FontDefinition, width as Number) as String {
         if (dc.getTextWidthInPixels(text, font) <= width) {
             return text;
         }
         while (text.length() > 1
             && dc.getTextWidthInPixels(text + "..", font) > width) {
-            text = text.substring(0, text.length() - 1);
+            text = Format.slice(text, 0, text.length() - 1);
         }
         return text + "..";
     }
 }
 
 class DeparturesDelegate extends WatchUi.BehaviorDelegate {
-    private var view;
+    private var view as DeparturesView;
 
-    function initialize(view) {
+    function initialize(view as DeparturesView) {
         BehaviorDelegate.initialize();
         self.view = view;
     }

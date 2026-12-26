@@ -8,7 +8,7 @@ module Favorites {
     var menu as Menu2? = null;
 
     function load() as Array<Stop> {
-        var saved = Application.Storage.getValue(KEY) as Array?;
+        var saved = Application.Storage.getValue(KEY) as Array<SavedStop>?;
         var result = [] as Array<Stop>;
         if (saved != null) {
             for (var i = 0; i < saved.size(); i++) {
@@ -19,11 +19,11 @@ module Favorites {
     }
 
     function save(list as Array<Stop>) as Void {
-        var data = [];
+        var data = [] as Array<SavedStop>;
         for (var i = 0; i < list.size(); i++) {
             data.add(list[i].toArray());
         }
-        Application.Storage.setValue(KEY, data);
+        Application.Storage.setValue(KEY, data as Application.Storage.ValueType);
     }
 
     function indexOf(list as Array<Stop>, stop as Stop) as Number {
@@ -41,18 +41,19 @@ module Favorites {
 
     function toggle(stop as Stop) as Boolean {
         var list = load();
+        var openMenu = menu;
         var index = indexOf(list, stop);
         if (index >= 0) {
             list.remove(list[index]);
-            if (menu != null) {
-                menu.deleteItem(index);
+            if (openMenu != null) {
+                openMenu.deleteItem(index);
             }
         } else {
             list.add(stop);
-            if (menu != null) {
-                menu.deleteItem(list.size() - 1);
-                menu.addItem(stopItem(Stop.fromArray(stop.toArray())));
-                menu.addItem(nearbyItem());
+            if (openMenu != null) {
+                openMenu.deleteItem(list.size() - 1);
+                openMenu.addItem(stopItem(Stop.fromArray(stop.toArray())));
+                openMenu.addItem(nearbyItem());
             }
         }
         save(list);
@@ -60,13 +61,14 @@ module Favorites {
     }
 
     function createMenu() as Menu2 {
-        menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Favorites)});
+        var newMenu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Favorites)});
         var list = load();
         for (var i = 0; i < list.size(); i++) {
-            menu.addItem(stopItem(list[i]));
+            newMenu.addItem(stopItem(list[i]));
         }
-        menu.addItem(nearbyItem());
-        return menu;
+        newMenu.addItem(nearbyItem());
+        menu = newMenu;
+        return newMenu;
     }
 
     function stopItem(stop as Stop) as MenuItem {

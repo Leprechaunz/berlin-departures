@@ -8,20 +8,19 @@ class StopsLoader {
     private const OUTAGE_MS = 7000;
 
     private var client as HttpClient;
-    private var lat as Float or Double = 0.0;
-    private var lon as Float or Double = 0.0;
+    private var lat as Coordinate = 0.0;
+    private var lon as Coordinate = 0.0;
     private var walkMinutes as Number = 5;
     // Cleared after use: a reference cycle with the screen would leak memory
-    private var onDone = null;
-    private var onError = null;
+    private var onDone as StopsCallback? = null;
+    private var onError as ErrorCallback? = null;
 
     function initialize(client as HttpClient) {
         self.client = client;
     }
 
-    function start(lat as Float or Double, lon as Float or Double,
-            onDone as Method(stops as Array<Stop>) as Void,
-            onError as Method(message as String) as Void) as Void {
+    function start(lat as Coordinate, lon as Coordinate,
+            onDone as StopsCallback, onError as ErrorCallback) as Void {
         self.lat = lat;
         self.lon = lon;
         self.onDone = onDone;
@@ -44,12 +43,12 @@ class StopsLoader {
         onError = null;
     }
 
-    function onNearby(code, data) {
+    function onNearby(code as Number, data as ResponseData) as Void {
         if (isObsolete(code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Array) {
-            finish(Bvg.parseNearby(data));
+            finish(Bvg.parseNearby(data as JsonList));
         } else if (code == 200 || Http.isTooLarge(code)
             || (Http.isUnreadable(code) && client.elapsed() < OUTAGE_MS)) {
             Bvg.requestReachable(client, lat, lon, walkMinutes, method(:onReachable));
@@ -58,12 +57,12 @@ class StopsLoader {
         }
     }
 
-    function onReachable(code, data) {
+    function onReachable(code as Number, data as ResponseData) as Void {
         if (isObsolete(code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Dictionary && data["reachable"] != null) {
-            finish(Bvg.parseReachable(data["reachable"]));
+            finish(Bvg.parseReachable(data["reachable"] as JsonList));
         } else if (code == 502 && walkMinutes == 5) {
             // BVG answers 502 when nothing is reachable in that time
             walkMinutes = 10;
@@ -73,12 +72,12 @@ class StopsLoader {
         }
     }
 
-    function onBackupNearby(code, data) {
+    function onBackupNearby(code as Number, data as ResponseData) as Void {
         if (isObsolete(code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Array) {
-            finish(Transitous.parseStops(data, lat, lon));
+            finish(Transitous.parseStops(data as JsonList, lat, lon));
         } else if (code == 200 || Http.isUnreadable(code)) {
             Transitous.requestAround(client, lat, lon, method(:onBackupAround));
         } else {
@@ -86,22 +85,22 @@ class StopsLoader {
         }
     }
 
-    function onBackupAround(code, data) {
+    function onBackupAround(code as Number, data as ResponseData) as Void {
         if (isObsolete(code)) {
             return;
         }
         if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
-            finish(Transitous.parseStopsAround(data["stopTimes"], lat, lon));
+            finish(Transitous.parseStopsAround(data["stopTimes"] as JsonList, lat, lon));
         } else {
             failBackup(code);
         }
     }
 
-    private function isObsolete(code) as Boolean {
+    private function isObsolete(code as Number) as Boolean {
         return onDone == null || code == Communications.REQUEST_CANCELLED;
     }
 
-    private function useBackup(code) as Void {
+    private function useBackup(code as Number) as Void {
         if (Http.isServiceError(code)) {
             Transitous.activate();
             Transitous.requestNearby(client, lat, lon, method(:onBackupNearby));
@@ -110,7 +109,7 @@ class StopsLoader {
         }
     }
 
-    private function failBackup(code) as Void {
+    private function failBackup(code as Number) as Void {
         Transitous.deactivate();
         fail(code);
     }
@@ -119,13 +118,17 @@ class StopsLoader {
         var callback = onDone;
         onDone = null;
         onError = null;
-        callback.invoke(stops);
+        if (callback != null) {
+            callback.invoke(stops);
+        }
     }
 
-    private function fail(code) as Void {
+    private function fail(code as Number) as Void {
         var callback = onError;
         onDone = null;
         onError = null;
-        callback.invoke(Http.errorText(code));
+        if (callback != null) {
+            callback.invoke(Http.errorText(code));
+        }
     }
 }

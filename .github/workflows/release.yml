@@ -46,7 +46,7 @@ jobs:
           docker pull -q "$IMAGE"
           docker run --rm --network none -v "$PWD:/app" -v "$RUNNER_TEMP/key:/key:ro" -w /app \
             --entrypoint monkeyc "$IMAGE" \
-            -e -f monkey.jungle -o bin/BerlinDepartures.iq -y /key/key.der -r -l 1
+            -e -f monkey.jungle -o bin/BerlinDepartures.iq -y /key/key.der -r -l 3
           rm -r "$RUNNER_TEMP/key"
 
       - name: Attach to the release

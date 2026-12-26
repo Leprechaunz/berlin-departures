@@ -3,12 +3,12 @@ import Toybox.Lang;
 module Bvg {
     const BASE_URL = "https://v6.bvg.transport.rest";
 
-    function request(client as HttpClient, path as String, params as Dictionary, callback) as Void {
+    function request(client as HttpClient, path as String, params as Params, callback as ResponseCallback) as Void {
         params.put("pretty", "false");
         client.get(BASE_URL + path, params, {}, callback);
     }
 
-    function requestNearby(client as HttpClient, lat, lon, callback) as Void {
+    function requestNearby(client as HttpClient, lat as Coordinate, lon as Coordinate, callback as ResponseCallback) as Void {
         request(client, "/locations/nearby", {
             "latitude" => lat.format("%.4f"),
             "longitude" => lon.format("%.4f"),
@@ -18,7 +18,8 @@ module Bvg {
         }, callback);
     }
 
-    function requestReachable(client as HttpClient, lat, lon, minutes as Number, callback) as Void {
+    function requestReachable(client as HttpClient, lat as Coordinate, lon as Coordinate, minutes as Number,
+            callback as ResponseCallback) as Void {
         request(client, "/stops/reachable-from", {
             "latitude" => lat.format("%.4f"),
             "longitude" => lon.format("%.4f"),
@@ -28,7 +29,8 @@ module Bvg {
         }, callback);
     }
 
-    function requestDepartures(client as HttpClient, stopId as String, results as Number, callback) as Void {
+    function requestDepartures(client as HttpClient, stopId as String, results as Number,
+            callback as ResponseCallback) as Void {
         request(client, "/stops/" + stopId + "/departures", {
             "duration" => "60",
             "results" => results.toString(),
@@ -36,7 +38,7 @@ module Bvg {
         }, callback);
     }
 
-    function parseNearby(list) as Array<Stop> {
+    function parseNearby(list as JsonList) as Array<Stop> {
         var result = [] as Array<Stop>;
         for (var i = 0; i < list.size(); i++) {
             result.add(parseStop(list[i], list[i]["distance"] + " " + Format.text(Rez.Strings.Meters)));
@@ -44,10 +46,10 @@ module Bvg {
         return result;
     }
 
-    function parseReachable(groups) as Array<Stop> {
+    function parseReachable(groups as JsonList) as Array<Stop> {
         var result = [] as Array<Stop>;
         for (var i = 0; i < groups.size(); i++) {
-            var stops = groups[i]["stations"];
+            var stops = groups[i]["stations"] as JsonList;
             for (var j = 0; j < stops.size() && result.size() < 8; j++) {
                 result.add(parseStop(stops[j], groups[i]["duration"] + " " + Format.text(Rez.Strings.Minutes)));
             }
@@ -55,20 +57,23 @@ module Bvg {
         return result;
     }
 
-    function parseStop(data, note as String) as Stop {
-        var location = data["location"];
-        return new Stop(data["id"], data["name"], note, location["latitude"], location["longitude"]);
+    function parseStop(data as Json, note as String) as Stop {
+        var location = data["location"] as Json;
+        return new Stop(data["id"] as String, data["name"] as String, note,
+            location["latitude"] as Coordinate, location["longitude"] as Coordinate);
     }
 
-    function parseDepartures(list) as Array<Departure> {
+    function parseDepartures(list as JsonList) as Array<Departure> {
         var result = [] as Array<Departure>;
         for (var i = 0; i < list.size(); i++) {
             var item = list[i];
+            var line = item["line"] as Json;
+            var time = item["when"] as String?;
             result.add(new Departure(
-                item["line"]["name"],
-                item["line"]["product"] != null ? item["line"]["product"] : "",
-                Format.shortName(item["direction"] != null ? item["direction"] : ""),
-                item["when"] != null ? Format.parseTime(item["when"]) : null
+                line["name"] as String,
+                Format.textOf(line, "product"),
+                Format.shortName(Format.textOf(item, "direction")),
+                time != null ? Format.parseTime(time) : null
             ));
         }
         return result;

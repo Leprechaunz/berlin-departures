@@ -1,11 +1,11 @@
 import Toybox.Lang;
 
 class Place {
-    var lat as Float or Double;
-    var lon as Float or Double;
+    var lat as Coordinate;
+    var lon as Coordinate;
     var time as Number; // Unix time of the GPS fix
 
-    function initialize(lat as Float or Double, lon as Float or Double, time as Number) {
+    function initialize(lat as Coordinate, lon as Coordinate, time as Number) {
         self.lat = lat;
         self.lon = lon;
         self.time = time;

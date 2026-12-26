@@ -32,10 +32,11 @@ class LocateView extends WatchUi.View {
     }
 
     function loadStops() as Void {
-        place = locator.lastPlace();
+        var latest = locator.lastPlace();
+        place = latest;
         error = null;
-        if (place != null) {
-            loader.start(place.lat, place.lon, method(:showStops), method(:fail));
+        if (latest != null) {
+            loader.start(latest.lat, latest.lon, method(:showStops), method(:fail));
         }
         WatchUi.requestUpdate();
     }
@@ -48,11 +49,12 @@ class LocateView extends WatchUi.View {
     }
 
     function showStops(stops as Array<Stop>) as Void {
-        if (stops.size() == 0) {
+        var shown = place;
+        if (shown == null || stops.size() == 0) {
             fail(Format.text(Rez.Strings.NoStops));
             return;
         }
-        var menu = new StopsMenu(new HttpClient(), locator, place, stops);
+        var menu = new StopsMenu(new HttpClient(), locator, shown, stops);
         WatchUi.switchToView(menu, new StopsDelegate(menu), WatchUi.SLIDE_LEFT);
     }
 

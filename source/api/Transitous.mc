@@ -24,18 +24,18 @@ module Transitous {
         return Time.now().value() < activeUntil;
     }
 
-    function request(client as HttpClient, path as String, params as Dictionary, callback) as Void {
+    function request(client as HttpClient, path as String, params as Params, callback as ResponseCallback) as Void {
         client.get(BASE_URL + path, params, {"User-Agent" => USER_AGENT}, callback);
     }
 
-    function requestNearby(client as HttpClient, lat, lon, callback) as Void {
+    function requestNearby(client as HttpClient, lat as Coordinate, lon as Coordinate, callback as ResponseCallback) as Void {
         request(client, "/v1/reverse-geocode", {
             "place" => lat.format("%.4f") + "," + lon.format("%.4f"),
             "type" => "STOP"
         }, callback);
     }
 
-    function requestAround(client as HttpClient, lat, lon, callback) as Void {
+    function requestAround(client as HttpClient, lat as Coordinate, lon as Coordinate, callback as ResponseCallback) as Void {
         request(client, "/v5/stoptimes", {
             "center" => lat.format("%.4f") + "," + lon.format("%.4f"),
             "radius" => "500",
@@ -44,7 +44,7 @@ module Transitous {
     }
 
     function requestDepartures(client as HttpClient, stop as Stop, results as Number,
-            cursor as String?, callback) as Void {
+            cursor as String?, callback as ResponseCallback) as Void {
         var params = {
             "center" => stop.lat.format("%.5f") + "," + stop.lon.format("%.5f"),
             "radius" => "100",
@@ -67,75 +67,80 @@ module Transitous {
             if (colon == null) {
                 return null;
             }
-            id = id.substring(colon + 1, id.length());
+            id = Format.slice(id, colon + 1, id.length());
         }
         var end = id.find(":");
         if (end != null) {
-            id = id.substring(0, end);
+            id = Format.slice(id, 0, end);
         }
-        return id.length() == 9 && id.substring(0, 3).equals("900") ? id : null;
+        return id.length() == 9 && Format.slice(id, 0, 3).equals("900") ? id : null;
     }
 
-    function distance(lat1, lon1, lat2, lon2) as Number {
+    function distance(lat1 as Coordinate, lon1 as Coordinate,
+            lat2 as Coordinate, lon2 as Coordinate) as Number {
         var dy = (lat2 - lat1) * 111195;
         var dx = (lon2 - lon1) * 111195 * Math.cos(Math.toRadians(lat1));
         return Math.sqrt(dx * dx + dy * dy).toNumber();
     }
 
-    function parseStops(places, lat, lon) as Array<Stop> {
+    function parseStops(places as JsonList, lat as Coordinate, lon as Coordinate) as Array<Stop> {
         var result = [] as Array<Stop>;
         for (var i = 0; i < places.size() && result.size() < 8; i++) {
             var place = places[i];
-            var id = bvgId(place["stopId"] != null ? place["stopId"] : place["id"]);
+            var name = place["name"] as String;
+            var stopLat = place["lat"] as Coordinate;
+            var stopLon = place["lon"] as Coordinate;
+            var id = bvgId((place["stopId"] != null ? place["stopId"] : place["id"]) as String?);
             var known = false;
             for (var j = 0; j < result.size(); j++) {
-                if (result[j].name.equals(place["name"])) {
+                if (result[j].name.equals(name)) {
                     known = true;
                 }
             }
             if (!known) {
-                result.add(new Stop(id, place["name"],
-                    distance(lat, lon, place["lat"], place["lon"]) + " " + Format.text(Rez.Strings.Meters),
-                    place["lat"], place["lon"]));
+                result.add(new Stop(id, name,
+                    distance(lat, lon, stopLat, stopLon) + " " + Format.text(Rez.Strings.Meters),
+                    stopLat, stopLon));
             }
         }
         return result;
     }
 
-    function parseStopsAround(stopTimes, lat, lon) as Array<Stop> {
-        var places = [];
+    function parseStopsAround(stopTimes as JsonList, lat as Coordinate, lon as Coordinate) as Array<Stop> {
+        var places = [] as JsonList;
         for (var i = 0; i < stopTimes.size(); i++) {
-            places.add(stopTimes[i]["place"]);
+            places.add(stopTimes[i]["place"] as Json);
         }
         return parseStops(places, lat, lon);
     }
 
     // The search is by coordinates, so it also finds neighbouring stops: they are
     // dropped when the chosen stop itself is in the answer.
-    function parseDepartures(stopTimes, stopId as String?) as Array<Departure> {
+    function parseDepartures(stopTimes as JsonList, stopId as String?) as Array<Departure> {
         var all = [] as Array<Departure>;
         var own = [] as Array<Departure>;
         for (var i = 0; i < stopTimes.size(); i++) {
             var item = stopTimes[i];
-            var place = item["place"];
-            var cancelled = item["cancelled"] == true || item["tripCancelled"] == true;
-            var line = item["displayName"] != null ? item["displayName"] : item["routeShortName"];
+            var place = item["place"] as Json;
+            var time = place["departure"] as String?;
+            var cancelled = (item["cancelled"] as Boolean?) == true
+                || (item["tripCancelled"] as Boolean?) == true;
+            var line = (item["displayName"] != null ? item["displayName"] : item["routeShortName"]) as String?;
             if (line == null) {
                 line = "?";
             }
             var number = line.find(" ("); // "RE2 (18528)" -> "RE2"
             if (number != null) {
-                line = line.substring(0, number);
+                line = Format.slice(line, 0, number);
             }
             var departure = new Departure(
                 line,
-                item["mode"] != null ? item["mode"].toLower() : "",
-                Format.shortName(item["headsign"] != null ? item["headsign"] : ""),
-                cancelled || place["departure"] == null
-                    ? null : Format.parseTime(place["departure"])
+                Format.textOf(item, "mode").toLower(),
+                Format.shortName(Format.textOf(item, "headsign")),
+                cancelled || time == null ? null : Format.parseTime(time)
             );
             all.add(departure);
-            var id = bvgId(place["stopId"]);
+            var id = bvgId(place["stopId"] as String?);
             if (id != null && id.equals(stopId)) {
                 own.add(departure);
             }

@@ -2,6 +2,7 @@ import Toybox.Lang;
 import Toybox.Position;
 import Toybox.Test;
 import Toybox.Time;
+import Toybox.WatchUi;
 
 (:test)
 class FakeListener {
@@ -28,7 +29,7 @@ function testLocator(logger as Logger) as Boolean {
     Test.assertEqual(listener.calls, 1);
     locator.onPosition(Fakes.position(52.7, 13.4, Position.QUALITY_GOOD));
     Test.assertEqual(listener.calls, 2);
-    Test.assert(listener.place.lat > 52.69);
+    Test.assert((listener.place as Place).lat > 52.69);
     locator.stop();
     return true;
 }
@@ -45,11 +46,11 @@ function testStopsFollowThePlace(logger as Logger) as Boolean {
     menu.onPlace(new Place(52.5215, 13.4113, now));
     client.assertLast(1, "locations/nearby");
     client.answer(-104, null);
-    Test.assertEqual(menu.getItem(0).getLabel(), "Old");
+    Test.assertEqual(Fakes.label(menu, 0), "Old");
     menu.onPlace(new Place(52.5215, 13.4113, now));
     client.answer(200, [Fakes.bvgStop()]);
-    Test.assertEqual(menu.getItem(0).getLabel(), "S+U Alexanderplatz Bhf");
-    Test.assertEqual(menu.getItem(1).getId(), "refresh");
+    Test.assertEqual(Fakes.label(menu, 0), "S+U Alexanderplatz Bhf");
+    Fakes.assertEqual((menu.getItem(1) as MenuItem).getId(), "refresh");
     Test.assert(menu.getItem(2) == null);
     menu.onPlace(new Place(52.5216, 13.4113, now));
     Test.assertEqual(client.urls.size(), 2);

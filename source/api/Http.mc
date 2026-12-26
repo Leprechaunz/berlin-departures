@@ -35,13 +35,14 @@ class HttpClient {
     function initialize() {
     }
 
-    function get(url as String, params as Dictionary, headers as Dictionary, callback) as Void {
+    function get(url as String, params as Params, headers as Dictionary,
+            callback as ResponseCallback) as Void {
         startedAt = System.getTimer();
         Communications.makeWebRequest(url, params, {
             :method => Communications.HTTP_REQUEST_METHOD_GET,
             :headers => headers,
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
-        }, callback);
+        }, callback as Method(code as Number, data as Communications.ContentType?) as Void);
     }
 
     function elapsed() as Number {

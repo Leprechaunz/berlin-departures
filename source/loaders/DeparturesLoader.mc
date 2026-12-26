@@ -7,19 +7,18 @@ class DeparturesLoader {
     // Answers of 15 KB were rejected in the simulator, these sizes stay near 10 KB
     private var results as Number = 8;
     private var backupResults as Number = 4;
-    private var firstPart = null;
+    private var firstPart as JsonList? = null;
     private var delivered as Boolean = false;
     private var loading as Boolean = false;
-    private var onDone = null;
-    private var onError = null;
+    private var onDone as DeparturesCallback? = null;
+    private var onError as ErrorCallback? = null;
 
     function initialize(client as HttpClient, stop as Stop) {
         self.client = client;
         self.stop = stop;
     }
 
-    function start(onDone as Method(departures as Array<Departure>, fromBackup as Boolean) as Void,
-            onError as Method(message as String) as Void) as Void {
+    function start(onDone as DeparturesCallback, onError as ErrorCallback) as Void {
         self.onDone = onDone;
         self.onError = onError;
         load();
@@ -46,13 +45,13 @@ class DeparturesLoader {
         }
     }
 
-    function onDepartures(code, data) {
+    function onDepartures(code as Number, data as ResponseData) as Void {
         if (isObsolete(code)) {
             return;
         }
         loading = false;
         if (code == 200 && data instanceof Lang.Dictionary && data["departures"] != null) {
-            deliver(Bvg.parseDepartures(data["departures"]), false);
+            deliver(Bvg.parseDepartures(data["departures"] as JsonList), false);
         } else if (Http.isTooLarge(code) && results > 1) {
             results = results / 2;
             load();
@@ -60,47 +59,59 @@ class DeparturesLoader {
             Transitous.activate();
             load();
         } else {
-            onError.invoke(Http.errorText(code));
+            fail(code);
         }
     }
 
-    function onBackupDepartures(code, data) {
+    function onBackupDepartures(code as Number, data as ResponseData) as Void {
         if (isObsolete(code)) {
             return;
         }
         loading = false;
+        var previous = firstPart;
         if (code == 200 && data instanceof Lang.Dictionary && data["stopTimes"] != null) {
-            if (firstPart != null) {
-                firstPart.addAll(data["stopTimes"]);
-                deliver(Transitous.parseDepartures(firstPart, stop.id), true);
+            var stopTimes = data["stopTimes"] as JsonList;
+            if (previous != null) {
+                previous.addAll(stopTimes);
+                deliver(Transitous.parseDepartures(previous, stop.id), true);
                 return;
             }
-            firstPart = data["stopTimes"];
-            var cursor = data["nextPageCursor"];
+            firstPart = stopTimes;
+            var cursor = data["nextPageCursor"] as String?;
             if (!delivered || cursor == null) {
-                deliver(Transitous.parseDepartures(firstPart, stop.id), true);
+                deliver(Transitous.parseDepartures(stopTimes, stop.id), true);
             }
             if (cursor != null) {
                 loading = true;
                 Transitous.requestDepartures(client, stop, backupResults, cursor, method(:onBackupDepartures));
             }
-        } else if (firstPart != null) {
-            deliver(Transitous.parseDepartures(firstPart, stop.id), true);
+        } else if (previous != null) {
+            deliver(Transitous.parseDepartures(previous, stop.id), true);
         } else if (Http.isTooLarge(code) && backupResults > 1) {
             backupResults = backupResults / 2;
             load();
         } else {
             Transitous.deactivate();
-            onError.invoke(Http.errorText(code));
+            fail(code);
         }
     }
 
-    private function isObsolete(code) as Boolean {
+    private function isObsolete(code as Number) as Boolean {
         return onDone == null || code == Communications.REQUEST_CANCELLED;
     }
 
     private function deliver(departures as Array<Departure>, fromBackup as Boolean) as Void {
         delivered = true;
-        onDone.invoke(departures, fromBackup);
+        var callback = onDone;
+        if (callback != null) {
+            callback.invoke(departures, fromBackup);
+        }
+    }
+
+    private function fail(code as Number) as Void {
+        var callback = onError;
+        if (callback != null) {
+            callback.invoke(Http.errorText(code));
+        }
     }
 }

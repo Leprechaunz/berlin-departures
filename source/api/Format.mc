@@ -12,8 +12,8 @@ module Format {
         for (var i = 0; i < suffixes.size(); i++) {
             var at = name.find(suffixes[i]);
             if (at != null) {
-                name = name.substring(0, at)
-                    + name.substring(at + suffixes[i].length(), name.length());
+                name = slice(name, 0, at)
+                    + slice(name, at + suffixes[i].length(), name.length());
             }
         }
         return name;
@@ -32,21 +32,34 @@ module Format {
         return Lang.format(text(Rez.Strings.PositionAge), [value + " " + text(unit)]);
     }
 
+    // The text under this key, or "" if there is none
+    function textOf(data as Json, key as String) as String {
+        var value = data[key] as String?;
+        return value != null ? value : "";
+    }
+
     // "2026-12-25T17:19:00+01:00" -> Unix time in seconds
     function parseTime(s as String) as Number {
         var utc = Time.Gregorian.moment({
-            :year => s.substring(0, 4).toNumber(),
-            :month => s.substring(5, 7).toNumber(),
-            :day => s.substring(8, 10).toNumber(),
-            :hour => s.substring(11, 13).toNumber(),
-            :minute => s.substring(14, 16).toNumber(),
-            :second => s.substring(17, 19).toNumber()
+            :year => digits(s, 0, 4),
+            :month => digits(s, 5, 7),
+            :day => digits(s, 8, 10),
+            :hour => digits(s, 11, 13),
+            :minute => digits(s, 14, 16),
+            :second => digits(s, 17, 19)
         }).value();
         if (s.length() < 25) {
             return utc;
         }
-        var offset = s.substring(20, 22).toNumber() * 3600
-            + s.substring(23, 25).toNumber() * 60;
-        return s.substring(19, 20).equals("-") ? utc + offset : utc - offset;
+        var offset = digits(s, 20, 22) * 3600 + digits(s, 23, 25) * 60;
+        return slice(s, 19, 20).equals("-") ? utc + offset : utc - offset;
+    }
+
+    function digits(s as String, start as Number, end as Number) as Number {
+        return slice(s, start, end).toNumber() as Number;
+    }
+
+    function slice(s as String, start as Number, end as Number) as String {
+        return s.substring(start, end) as String;
     }
 }

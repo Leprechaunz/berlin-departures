@@ -8,7 +8,7 @@ class Locator {
 
     private var place as Place? = null;
     private var searching as Boolean = false;
-    private var listener = null;
+    private var listener as PlaceCallback? = null;
 
     function start() as Void {
         if (!searching) {
@@ -24,9 +24,10 @@ class Locator {
         }
     }
 
-    function listen(listener as Method(place as Place) as Void) as Void {
+    function listen(listener as PlaceCallback) as Void {
         self.listener = listener;
-        if (place == null || isOld(place)) {
+        var known = place;
+        if (known == null || isOld(known)) {
             start();
         }
     }
@@ -60,21 +61,24 @@ class Locator {
         if (accuracy > Position.QUALITY_POOR) {
             stop();
         }
-        if (listener != null) {
-            listener.invoke(found);
+        var callback = listener;
+        if (callback != null) {
+            callback.invoke(found);
         }
     }
 
     private function toPlace(info as Position.Info) as Place? {
-        if (info.position == null) {
+        var position = info.position;
+        var when = info.when;
+        if (position == null) {
             return null;
         }
         // The watch reports 180/180 when it has no position at all
-        var degrees = info.position.toDegrees();
+        var degrees = position.toDegrees();
         if (degrees[0] > 90 || degrees[0] < -90 || degrees[1] >= 180) {
             return null;
         }
-        return new Place(degrees[0], degrees[1],
-            info.when != null ? info.when.value() : Time.now().value());
+        return new Place(degrees[0] as Coordinate, degrees[1] as Coordinate,
+            when != null ? when.value() : Time.now().value());
     }
 }

@@ -30,11 +30,11 @@ the `resources*` folders.
 ## Build
 
     SDK="$(cat "$HOME/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg")"
-    "$SDK/bin/monkeyc" -f monkey.jungle -d fr255m -o bin/BerlinDepartures.prg -y ../developer_key.der -r -l 1
+    "$SDK/bin/monkeyc" -f monkey.jungle -d fr255m -o bin/BerlinDepartures.prg -y ../developer_key.der -r -l 3
 
 ## Test
 
-    "$SDK/bin/monkeyc" -f monkey.jungle -d fr255m -o bin/tests.prg -y ../developer_key.der -t
+    "$SDK/bin/monkeyc" -f monkey.jungle -d fr255m -o bin/tests.prg -y ../developer_key.der -t -l 3
     open "$SDK/bin/ConnectIQ.app"
     "$SDK/bin/monkeydo" bin/tests.prg fr255m -t
 
