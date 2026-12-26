@@ -35,7 +35,7 @@ class FakeClient extends HttpClient {
     }
 
     function assertLast(count as Number, part as String) as Void {
-        Test.assertEqual(urls.size(), count);
+        Assert.equal(urls.size(), count);
         Test.assertMessage(urls[count - 1].find(part) != null, urls[count - 1] + " has no " + part);
     }
 }
@@ -71,11 +71,6 @@ class FakeScreen {
 
 (:test)
 module Fakes {
-    function assertEqual(actual as Object?, expected as Object) as Void {
-        Test.assert(actual != null);
-        Test.assertEqual(actual as Object, expected);
-    }
-
     function position(lat as Coordinate, lon as Coordinate, accuracy as Position.Quality) as Position.Info {
         var info = new Position.Info();
         info.position = new Position.Location({:latitude => lat, :longitude => lon, :format => :degrees});

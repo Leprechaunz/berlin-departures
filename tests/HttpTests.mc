@@ -14,9 +14,9 @@ function testBackupIsUsedOnlyForServiceErrors(logger as Logger) as Boolean {
 
 (:test)
 function testErrorTexts(logger as Logger) as Boolean {
-    Test.assertEqual(Http.errorText(-104), Format.text(Rez.Strings.NoPhone));
-    Test.assertEqual(Http.errorText(503), Format.text(Rez.Strings.ServiceDown));
-    Test.assertEqual(Http.errorText(-400), Format.text(Rez.Strings.ServiceDown));
-    Test.assertEqual(Http.errorText(-300), Format.text(Rez.Strings.Error) + " -300");
+    Assert.equal(Http.errorText(-104), Format.text(Rez.Strings.NoPhone));
+    Assert.equal(Http.errorText(503), Format.text(Rez.Strings.ServiceDown));
+    Assert.equal(Http.errorText(-400), Format.text(Rez.Strings.ServiceDown));
+    Assert.equal(Http.errorText(-300), Format.text(Rez.Strings.Error) + " -300");
     return true;
 }

@@ -9,12 +9,12 @@ function testFavorites(logger as Logger) as Boolean {
     var alex = new Stop("900100003", "S+U Alexanderplatz Bhf (Berlin)", "138 m", 52.5215, 13.4113);
     var noId = new Stop(null, "Berlin Alexanderplatz", "169 m", 52.5232, 13.4145);
 
-    Test.assertEqual(Favorites.load().size(), 0);
+    Assert.equal(Favorites.load().size(), 0);
     Test.assert(Favorites.toggle(alex));
     Test.assert(Favorites.toggle(noId));
     Test.assert(Favorites.contains(alex));
     Test.assert(Favorites.contains(noId));
-    Test.assertEqual(Favorites.load().size(), 2);
+    Assert.equal(Favorites.load().size(), 2);
     Test.assert(Favorites.load()[0].note == null);
     Test.assert(!Favorites.toggle(alex));
     Test.assert(!Favorites.contains(alex));
@@ -33,12 +33,12 @@ function testFavoritesMenuFollowsChanges(logger as Logger) as Boolean {
     Favorites.toggle(a);
     var menu = Favorites.createMenu();
     Favorites.toggle(b);
-    Test.assertEqual(Fakes.label(menu, 0), "A");
-    Test.assertEqual(Fakes.label(menu, 1), "B");
-    Test.assertEqual(Fakes.label(menu, 2), Format.text(Rez.Strings.NearbyStops));
+    Assert.equal(Fakes.label(menu, 0), "A");
+    Assert.equal(Fakes.label(menu, 1), "B");
+    Assert.equal(Fakes.label(menu, 2), Format.text(Rez.Strings.NearbyStops));
     Favorites.toggle(a);
-    Test.assertEqual(Fakes.label(menu, 0), "B");
-    Test.assertEqual(Fakes.label(menu, 1), Format.text(Rez.Strings.NearbyStops));
+    Assert.equal(Fakes.label(menu, 0), "B");
+    Assert.equal(Fakes.label(menu, 1), Format.text(Rez.Strings.NearbyStops));
     Test.assert(menu.getItem(2) == null);
 
     Favorites.menu = null;

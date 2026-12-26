@@ -3,8 +3,8 @@ import Toybox.Test;
 
 (:test)
 function testBvgId(logger as Logger) as Boolean {
-    Fakes.assertEqual(Transitous.bvgId("de-VBB_de:11000:900078105::1"), "900078105");
-    Fakes.assertEqual(Transitous.bvgId("de-DELFI_de:12054:900230999"), "900230999");
+    Assert.equal(Transitous.bvgId("de-VBB_de:11000:900078105::1"), "900078105");
+    Assert.equal(Transitous.bvgId("de-DELFI_de:12054:900230999"), "900230999");
     Test.assert(Transitous.bvgId("de-DELFI_de:08111:6115") == null);
     Test.assert(Transitous.bvgId("node/9051626673") == null);
     Test.assert(Transitous.bvgId(null) == null);
@@ -25,10 +25,10 @@ function testTransitousStopsAreUnique(logger as Logger) as Boolean {
         {"stopId" => "de-VBB_de:11000:900078101::1", "name" => "U Hermannplatz (Berlin)", "lat" => 52.487, "lon" => 13.425},
         {"id" => "de-VBB_de:11000:900016250::1", "name" => "Hasenheide (Berlin)", "lat" => 52.4874, "lon" => 13.4210}
     ], 52.487, 13.425);
-    Test.assertEqual(stops.size(), 2);
-    Fakes.assertEqual(stops[0].id, "900078101");
-    Fakes.assertEqual(stops[0].note, "0 " + Format.text(Rez.Strings.Meters));
-    Fakes.assertEqual(stops[1].id, "900016250");
+    Assert.equal(stops.size(), 2);
+    Assert.equal(stops[0].id, "900078101");
+    Assert.equal(stops[0].note, "0 " + Format.text(Rez.Strings.Meters));
+    Assert.equal(stops[1].id, "900016250");
     return true;
 }
 
@@ -41,13 +41,13 @@ function testTransitousDepartures(logger as Logger) as Boolean {
             "place" => {"stopId" => "de-VBB_de:11000:900100005::2", "departure" => "2026-12-25T16:20:00Z"}}
     ];
     var own = Transitous.parseDepartures(data, "900100003");
-    Test.assertEqual(own.size(), 1);
-    Test.assertEqual(own[0].line, "RE2");
-    Test.assertEqual(own[0].direction, "S+U Pankow");
-    Fakes.assertEqual(own[0].time, 1798215540);
+    Assert.equal(own.size(), 1);
+    Assert.equal(own[0].line, "RE2");
+    Assert.equal(own[0].direction, "S+U Pankow");
+    Assert.equal(own[0].time, 1798215540);
     var all = Transitous.parseDepartures(data, null);
-    Test.assertEqual(all.size(), 2);
-    Test.assertEqual(all[1].transport, "tram");
+    Assert.equal(all.size(), 2);
+    Assert.equal(all[1].transport, "tram");
     Test.assert(all[1].time == null);
     return true;
 }

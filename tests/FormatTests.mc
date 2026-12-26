@@ -3,18 +3,18 @@ import Toybox.Test;
 
 (:test)
 function testParseTime(logger as Logger) as Boolean {
-    Test.assertEqual(Format.parseTime("2026-12-25T17:19:00+01:00"), 1798215540);
-    Test.assertEqual(Format.parseTime("2026-12-25T16:19:00Z"), 1798215540);
-    Test.assertEqual(Format.parseTime("2026-07-01T00:30:15+02:00"), 1782858615);
-    Test.assertEqual(Format.parseTime("1970-01-01T00:00:00-05:30"), 19800);
+    Assert.equal(Format.parseTime("2026-12-25T17:19:00+01:00"), 1798215540);
+    Assert.equal(Format.parseTime("2026-12-25T16:19:00Z"), 1798215540);
+    Assert.equal(Format.parseTime("2026-07-01T00:30:15+02:00"), 1782858615);
+    Assert.equal(Format.parseTime("1970-01-01T00:00:00-05:30"), 19800);
     return true;
 }
 
 (:test)
 function testShortName(logger as Logger) as Boolean {
-    Test.assertEqual(Format.shortName("U Hermannplatz (Berlin)"), "U Hermannplatz");
-    Test.assertEqual(Format.shortName("U Alexanderplatz (Berlin) [Tram]"), "U Alexanderplatz [Tram]");
-    Test.assertEqual(Format.shortName("Frankfurt (Oder)"), "Frankfurt (Oder)");
+    Assert.equal(Format.shortName("U Hermannplatz (Berlin)"), "U Hermannplatz");
+    Assert.equal(Format.shortName("U Alexanderplatz (Berlin) [Tram]"), "U Alexanderplatz [Tram]");
+    Assert.equal(Format.shortName("Frankfurt (Oder)"), "Frankfurt (Oder)");
     return true;
 }
 
