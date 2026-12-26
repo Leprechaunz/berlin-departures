@@ -3,6 +3,7 @@
     <string id="NoLastPosition">Keine letzte Position</string>
     <string id="LoadingStops">Lade Haltestellen...</string>
     <string id="RetryHint">START: erneut</string>
+    <string id="RetryHintTouch">Tippen: erneut</string>
     <string id="NoStops">Keine Haltestellen</string>
     <string id="Stops">Haltestellen</string>
     <string id="UpdatePosition">Position neu</string>
@@ -15,6 +16,7 @@
     <string id="Loading">Lade...</string>
     <string id="NoDepartures">Keine Abfahrten</string>
     <string id="SaveHint">UP halten: merken</string>
+    <string id="SaveHintTouch">Halten: merken</string>
     <string id="Saved">Gespeichert</string>
     <string id="Removed">Entfernt</string>
     <string id="Now">jetzt</string>

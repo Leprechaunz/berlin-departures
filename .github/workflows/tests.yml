@@ -17,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [fr255, fr255m, fr255s, fr255sm]
+        # One watch per screen size, the release build compiles for all of them
+        device: [fr255m, fr255s, venu441mm, venu445mm]
     name: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@v7

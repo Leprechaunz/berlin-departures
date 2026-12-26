@@ -68,7 +68,7 @@ class LocateView extends WatchUi.View {
         var hint = "";
         if (error != null) {
             title = error;
-            hint = Format.text(Rez.Strings.RetryHint);
+            hint = Format.text(Input.hasUpButton() ? Rez.Strings.RetryHint : Rez.Strings.RetryHintTouch);
         } else if (place == null) {
             title = Format.text(Rez.Strings.FindingGps);
             hint = Format.text(Rez.Strings.NoLastPosition);
@@ -77,11 +77,11 @@ class LocateView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
         var x = dc.getWidth() / 2;
-        var y = dc.getHeight() / 2;
+        var height = dc.getHeight();
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.drawText(x, y - 15, Graphics.FONT_SMALL, title, center);
+        dc.drawText(x, height * 44 / 100, Graphics.FONT_SMALL, title, center);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 25, Graphics.FONT_XTINY, hint, center);
+        dc.drawText(x, height * 60 / 100, Graphics.FONT_XTINY, hint, center);
     }
 }
 

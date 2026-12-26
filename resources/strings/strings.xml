@@ -4,6 +4,7 @@
     <string id="NoLastPosition">No last position</string>
     <string id="LoadingStops">Loading stops...</string>
     <string id="RetryHint">START: retry</string>
+    <string id="RetryHintTouch">Tap: retry</string>
     <string id="NoStops">No stops nearby</string>
     <string id="Stops">Stops</string>
     <string id="UpdatePosition">Update position</string>
@@ -16,6 +17,7 @@
     <string id="Loading">Loading...</string>
     <string id="NoDepartures">No departures</string>
     <string id="SaveHint">Hold UP: save</string>
+    <string id="SaveHintTouch">Hold screen: save</string>
     <string id="Saved">Saved</string>
     <string id="Removed">Removed</string>
     <string id="Now">now</string>

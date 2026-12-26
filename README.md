@@ -1,7 +1,12 @@
 # Berlin Departures
 
-Live public transport departures around you, for the Garmin Forerunner 255 series
-(255, 255 Music, 255S and 255S Music).
+Live public transport departures around you, for Garmin watches:
+
+- Forerunner 255, 255 Music, 255S, 255S Music
+- Venu 3, 3S, 4 (41 and 45 mm)
+- vívoactive 5 and 6
+
+Data sources:
 
 - Main data source: [v6.bvg.transport.rest](https://v6.bvg.transport.rest/)
 - Backup for BVG outages: [Transitous](https://transitous.org/), data [sources](https://transitous.org/sources/)
@@ -11,6 +16,7 @@ Live public transport departures around you, for the Garmin Forerunner 255 serie
 - Stop lists: UP and DOWN move, START opens
 - Departures: UP and DOWN turn pages, START reloads, holding UP saves or removes the stop
 - Nearby stops start with the last known position. GPS runs in the background and the list follows it
+- Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
 - With at least one saved stop the app starts with the favorites
 
 ## Languages

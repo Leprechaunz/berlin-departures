@@ -1,2 +1,4 @@
 project.manifest = manifest.xml
 base.sourcePath = source;tests
+round-390x390.resourcePath = $(round-390x390.resourcePath);resources-large-icon
+round-454x454.resourcePath = $(round-454x454.resourcePath);resources-large-icon

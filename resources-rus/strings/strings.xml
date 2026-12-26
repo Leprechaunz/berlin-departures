@@ -3,6 +3,7 @@
     <string id="NoLastPosition">Место неизвестно</string>
     <string id="LoadingStops">Ищу остановки...</string>
     <string id="RetryHint">START: повторить</string>
+    <string id="RetryHintTouch">Коснитесь: повторить</string>
     <string id="NoStops">Нет остановок</string>
     <string id="Stops">Остановки</string>
     <string id="UpdatePosition">Обновить место</string>
@@ -15,6 +16,7 @@
     <string id="Loading">Загрузка...</string>
     <string id="NoDepartures">Нет рейсов</string>
     <string id="SaveHint">UP долго: сохр.</string>
+    <string id="SaveHintTouch">Держать: сохр.</string>
     <string id="Saved">Сохранено</string>
     <string id="Removed">Удалено</string>
     <string id="Now">сейчас</string>

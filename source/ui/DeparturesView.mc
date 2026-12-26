@@ -97,7 +97,7 @@ class DeparturesView extends WatchUi.View {
                 footer += " " + (page + 1) + "/" + pages;
             }
             if (showHint && !fromBackup && page == 0) {
-                footer = Format.text(Rez.Strings.SaveHint);
+                footer = Format.text(Input.hasUpButton() ? Rez.Strings.SaveHint : Rez.Strings.SaveHintTouch);
             }
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, height * 87 / 100, Graphics.FONT_XTINY, footer, center);
@@ -160,8 +160,9 @@ class DeparturesView extends WatchUi.View {
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(x2, y, font, time, right);
 
-        var textX = x1 + dc.getTextWidthInPixels(departure.line, font) + 8;
-        var room = x2 - dc.getTextWidthInPixels(time, font) - 8 - textX;
+        var gap = dc.getWidth() / 32;
+        var textX = x1 + dc.getTextWidthInPixels(departure.line, font) + gap;
+        var room = x2 - dc.getTextWidthInPixels(time, font) - gap - textX;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(textX, y, font, fit(dc, departure.direction, font, room), left);
     }
@@ -175,8 +176,8 @@ class DeparturesView extends WatchUi.View {
 
     private function halfWidth(dc as Dc, y as Number) as Number {
         var r = dc.getWidth() / 2;
-        var edge = (y > r ? y - r : r - y) + 10;
-        return Math.sqrt(r * r - edge * edge).toNumber() - 4;
+        var edge = (y > r ? y - r : r - y) + r / 13;
+        return Math.sqrt(r * r - edge * edge).toNumber() - r / 32;
     }
 
     private function fit(dc as Dc, text as String, font as FontDefinition, width as Number) as String {
@@ -205,6 +206,11 @@ class DeparturesDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onMenu() as Boolean {
+        view.toggleFavorite();
+        return true;
+    }
+
+    function onHold(event as ClickEvent) as Boolean {
         view.toggleFavorite();
         return true;
     }
