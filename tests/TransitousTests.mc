@@ -37,7 +37,7 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     var data = [
         {"displayName" => "RE2 (18528)", "headsign" => "S+U Pankow (Berlin)",
             "place" => {"stopId" => "de-VBB_de:11000:900100003::2", "departure" => "2026-12-25T16:19:00Z"}},
-        {"displayName" => "M6", "headsign" => "Hellersdorf", "cancelled" => true,
+        {"displayName" => "M6", "mode" => "TRAM", "headsign" => "Hellersdorf", "cancelled" => true,
             "place" => {"stopId" => "de-VBB_de:11000:900100005::2", "departure" => "2026-12-25T16:20:00Z"}}
     ];
     var own = Transitous.parseDepartures(data, "900100003");
@@ -47,6 +47,7 @@ function testTransitousDepartures(logger as Logger) as Boolean {
     Test.assertEqual(own[0].time, 1798215540);
     var all = Transitous.parseDepartures(data, null);
     Test.assertEqual(all.size(), 2);
+    Test.assertEqual(all[1].transport, "tram");
     Test.assert(all[1].time == null);
     return true;
 }

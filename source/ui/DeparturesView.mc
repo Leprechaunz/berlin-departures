@@ -6,7 +6,7 @@ import Toybox.Timer;
 import Toybox.WatchUi;
 
 class DeparturesView extends WatchUi.View {
-    private const ROWS = 5;
+    private const ROWS = 3;
     private const REFRESH_MS = 30000;
 
     private var stop as Stop;
@@ -69,7 +69,7 @@ class DeparturesView extends WatchUi.View {
         dc.setColor(favorite ? Graphics.COLOR_YELLOW : Graphics.COLOR_WHITE,
             Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, titleY, Graphics.FONT_XTINY,
-            fit(dc, stopName, 2 * halfWidth(dc, titleY)), center);
+            fit(dc, stopName, Graphics.FONT_XTINY, 2 * halfWidth(dc, titleY)), center);
 
         var now = Time.now().value();
         var shown = upcoming(now);
@@ -79,7 +79,7 @@ class DeparturesView extends WatchUi.View {
         }
         var first = page * ROWS;
         for (var i = first; i < shown.size() && i < first + ROWS; i++) {
-            drawRow(dc, height * (27 + 13 * (i - first)) / 100, shown[i], now);
+            drawRow(dc, height * (31 + 19 * (i - first)) / 100, shown[i], now);
         }
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
@@ -139,7 +139,7 @@ class DeparturesView extends WatchUi.View {
     }
 
     private function drawRow(dc as Dc, y as Number, departure as Departure, now as Number) {
-        var font = Graphics.FONT_XTINY;
+        var font = Graphics.FONT_TINY;
         var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
         var right = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
         var half = halfWidth(dc, y);
@@ -152,7 +152,7 @@ class DeparturesView extends WatchUi.View {
             time = minutes <= 0 ? Format.text(Rez.Strings.Now) : minutes + "'";
         }
 
-        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(lineColor(departure.transport), Graphics.COLOR_TRANSPARENT);
         dc.drawText(x1, y, font, departure.line, left);
         dc.setColor(departure.time == null ? Graphics.COLOR_RED : Graphics.COLOR_GREEN,
             Graphics.COLOR_TRANSPARENT);
@@ -161,7 +161,14 @@ class DeparturesView extends WatchUi.View {
         var textX = x1 + dc.getTextWidthInPixels(departure.line, font) + 8;
         var room = x2 - dc.getTextWidthInPixels(time, font) - 8 - textX;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(textX, y, font, fit(dc, departure.direction, room), left);
+        dc.drawText(textX, y, font, fit(dc, departure.direction, font, room), left);
+    }
+
+    private function lineColor(transport as String) as Number {
+        if (transport.equals("bus")) {
+            return 0xAA55FF;
+        }
+        return transport.equals("tram") ? Graphics.COLOR_RED : Graphics.COLOR_BLUE;
     }
 
     private function halfWidth(dc, y) {
@@ -170,12 +177,12 @@ class DeparturesView extends WatchUi.View {
         return Math.sqrt(r * r - edge * edge).toNumber() - 4;
     }
 
-    private function fit(dc, text, width) {
-        if (dc.getTextWidthInPixels(text, Graphics.FONT_XTINY) <= width) {
+    private function fit(dc, text, font, width) {
+        if (dc.getTextWidthInPixels(text, font) <= width) {
             return text;
         }
         while (text.length() > 1
-            && dc.getTextWidthInPixels(text + "..", Graphics.FONT_XTINY) > width) {
+            && dc.getTextWidthInPixels(text + "..", font) > width) {
             text = text.substring(0, text.length() - 1);
         }
         return text + "..";

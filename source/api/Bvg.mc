@@ -66,6 +66,7 @@ module Bvg {
             var item = list[i];
             result.add(new Departure(
                 item["line"]["name"],
+                item["line"]["product"] != null ? item["line"]["product"] : "",
                 Format.shortName(item["direction"] != null ? item["direction"] : ""),
                 item["when"] != null ? Format.parseTime(item["when"]) : null
             ));
