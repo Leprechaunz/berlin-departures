@@ -9,6 +9,14 @@ module GlanceFakes {
     function departure(line as String, time as Number?) as Departure {
         return new Departure(line, TRANSPORT_TRAM, "Pankow", time);
     }
+
+    function lines(departures as Array<Departure>) as String {
+        var result = "";
+        for (var i = 0; i < departures.size(); i++) {
+            result += departures[i].line + " ";
+        }
+        return result;
+    }
 }
 
 (:test)
@@ -80,8 +88,18 @@ function testCatchable(logger as Logger) as Boolean {
     Assert.equal(Draw.catchable(list, now).size(), 1);
     Assert.equal(Draw.catchable(list, now)[0].line, "now");
     list.add(GlanceFakes.departure("later", now + 60));
-    Assert.equal(Draw.catchable(list, now).size(), 1);
-    Assert.equal(Draw.catchable(list, now)[0].line, "later");
+    Assert.equal(GlanceFakes.lines(Draw.catchable(list, now)), "now later ");
+    return true;
+}
+
+(:test)
+function testCatchableFillsUpWithLeaving(logger as Logger) as Boolean {
+    var now = GlanceFakes.NOW;
+    var list = [GlanceFakes.departure("a", now), GlanceFakes.departure("b", now), GlanceFakes.departure("c", now),
+        GlanceFakes.departure("late", now + 960)] as Array<Departure>;
+    Assert.equal(GlanceFakes.lines(Draw.catchable(list, now)), "c late ");
+    list.add(GlanceFakes.departure("later", now + 1000));
+    Assert.equal(GlanceFakes.lines(Draw.catchable(list, now)), "late later ");
     return true;
 }
 

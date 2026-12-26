@@ -3,6 +3,8 @@ import Toybox.Lang;
 
 (:glance)
 module Draw {
+    const ENOUGH = 2; // departures that fit in every glance
+
     function minutes(leavesAt as Number, now as Number) as String {
         var minutes = (leavesAt - now) / 60;
         return minutes <= 0 ? Format.text(Rez.Strings.Now) : minutes + "'";
@@ -19,7 +21,7 @@ module Draw {
         return result;
     }
 
-    // Without cancelled departures and, if there are later ones, without those leaving now
+    // Without cancelled departures. Those leaving now only fill up a short list
     function catchable(departures as Array<Departure>, now as Number) as Array<Departure> {
         var later = [] as Array<Departure>;
         var leaving = [] as Array<Departure>;
@@ -31,7 +33,12 @@ module Draw {
                 leaving.add(departures[i]);
             }
         }
-        return later.size() > 0 ? later : leaving;
+        var free = ENOUGH - later.size();
+        if (free <= 0) {
+            return later;
+        }
+        var first = leaving.size() > free ? leaving.size() - free : 0;
+        return leaving.slice(first, null).addAll(later);
     }
 
     function fit(dc as Dc, text as String, font as FontDefinition, width as Number) as String {
