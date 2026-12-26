@@ -34,11 +34,14 @@ module Format {
 
     // BVG says "bus", Transitous says "BUS"
     function transport(name as String) as Transport {
-        name = name.toLower();
-        if (name.equals("bus")) {
-            return TRANSPORT_BUS;
+        switch (name.toLower()) {
+            case "bus":
+                return TRANSPORT_BUS;
+            case "tram":
+                return TRANSPORT_TRAM;
+            default:
+                return TRANSPORT_OTHER;
         }
-        return name.equals("tram") ? TRANSPORT_TRAM : TRANSPORT_OTHER;
     }
 
     // The text under this key, or "" if there is none

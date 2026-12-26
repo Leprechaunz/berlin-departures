@@ -166,10 +166,14 @@ class DeparturesView extends WatchUi.View {
     }
 
     private function lineColor(transport as Transport) as Number {
-        if (transport == TRANSPORT_BUS) {
-            return 0xAA55FF;
+        switch (transport) {
+            case TRANSPORT_BUS:
+                return 0xAA55FF;
+            case TRANSPORT_TRAM:
+                return Graphics.COLOR_RED;
+            default:
+                return Graphics.COLOR_BLUE;
         }
-        return transport == TRANSPORT_TRAM ? Graphics.COLOR_RED : Graphics.COLOR_BLUE;
     }
 
     private function halfWidth(dc as Dc, y as Number) as Number {
