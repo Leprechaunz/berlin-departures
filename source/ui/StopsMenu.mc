@@ -10,6 +10,7 @@ class StopsMenu extends WatchUi.Menu2 {
     private var place as Place;
     private var nextPlace as Place;
     private var count as Number = 0;
+    private var asked as Boolean = false; // the user chose "Update position"
     private var loader as StopsLoader? = null;
 
     function initialize(client as HttpClient, locator as Locator, place as Place, stops as Array<Stop>) {
@@ -26,28 +27,44 @@ class StopsMenu extends WatchUi.Menu2 {
         locator.listen(method(:onPlace));
         var latest = locator.lastPlace();
         if (latest != null) {
-            onPlace(latest);
+            follow(latest);
         }
     }
 
     function onHide() as Void {
         Menu2.onHide();
         locator.unlisten();
+        asked = false;
+        setStatus(sourceNote());
         forgetLoader();
     }
 
     function searchGps() as Void {
+        asked = true;
         locator.start();
         setTitle(Format.text(Rez.Strings.FindingGps));
-        WatchUi.requestUpdate();
+        setStatus(Format.text(Rez.Strings.FindingGps));
     }
 
     function onPlace(found as Place) as Void {
+        if (asked) {
+            setStatus(Format.text(Rez.Strings.LoadingStops));
+            loadStops(found);
+        } else {
+            follow(found);
+        }
+    }
+
+    private function follow(found as Place) as Void {
         if (Transitous.distance(place.lat, place.lon, found.lat, found.lon) < MOVED_METERS) {
             place = found;
             updateTitle();
-            return;
+        } else {
+            loadStops(found);
         }
+    }
+
+    private function loadStops(found as Place) as Void {
         forgetLoader();
         nextPlace = found;
         loader = new StopsLoader(client);
@@ -57,13 +74,25 @@ class StopsMenu extends WatchUi.Menu2 {
     function onStops(stops as Array<Stop>) as Void {
         loader = null;
         place = nextPlace;
-        fill(stops);
+        if (asked) {
+            asked = false;
+            reopen(stops);
+        } else {
+            fill(stops);
+        }
+    }
+
+    // An open menu cannot go back to its first item, a new one starts there
+    function reopen(stops as Array<Stop>) as Void {
+        var menu = new StopsMenu(client, locator, place, stops);
+        WatchUi.switchToView(menu, new StopsDelegate(menu), WatchUi.SLIDE_DOWN);
     }
 
     function onError(message as String) as Void {
         loader = null;
+        asked = false;
         setTitle(message);
-        WatchUi.requestUpdate();
+        setStatus(message);
     }
 
     private function fill(stops as Array<Stop>) as Void {
@@ -75,9 +104,22 @@ class StopsMenu extends WatchUi.Menu2 {
             addItem(Favorites.stopItem(stops[i]));
         }
         addItem(new WatchUi.MenuItem(Format.text(Rez.Strings.UpdatePosition),
-            Transitous.isActive() ? Format.text(Rez.Strings.DataSource) : null, "refresh", {}));
+            sourceNote(), "refresh", {}));
         count = stops.size() + 1;
         updateTitle();
+    }
+
+    private function sourceNote() as String? {
+        return Transitous.isActive() ? Format.text(Rez.Strings.DataSource) : null;
+    }
+
+    // The text under "Update position": the title is out of sight at the end of the list
+    private function setStatus(text as String?) as Void {
+        var item = getItem(count - 1);
+        if (item != null) {
+            item.setSubLabel(text);
+        }
+        WatchUi.requestUpdate();
     }
 
     private function updateTitle() as Void {

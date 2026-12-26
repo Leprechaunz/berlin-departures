@@ -9,9 +9,11 @@ class Locator {
 
     private var place as Place? = null;
     private var searching as Boolean = false;
+    private var needsFix as Boolean = true; // then a poor fix is better than none
     private var listener as PlaceCallback? = null;
 
     function start() as Void {
+        needsFix = true;
         if (!searching) {
             searching = true;
             Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, method(:onPosition));
@@ -51,7 +53,7 @@ class Locator {
     function onPosition(info as Position.Info) as Void {
         var accuracy = info.accuracy;
         if (accuracy == null || accuracy < Position.QUALITY_POOR
-            || (accuracy == Position.QUALITY_POOR && place != null)) {
+            || (accuracy == Position.QUALITY_POOR && !needsFix)) {
             return;
         }
         var found = toPlace(info);
@@ -59,6 +61,7 @@ class Locator {
             return;
         }
         place = found;
+        needsFix = false;
         if (accuracy > Position.QUALITY_POOR) {
             stop();
         }
