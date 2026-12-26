@@ -101,12 +101,14 @@ module LineBadge {
         var height = dc.getFontHeight(font);
         var pair = colors(line, transport);
         // Only AMOLED screens need burn-in protection
-        dc.setColor(System.getDeviceSettings().requiresBurnInProtection ? pair[0] : pair[1],
-            Graphics.COLOR_TRANSPARENT);
+        var isAmoled = System.getDeviceSettings().requiresBurnInProtection;
+        dc.setColor(isAmoled ? pair[0] : pair[1], Graphics.COLOR_TRANSPARENT);
+        // Digits are not in the middle of a font: AMOLED fonts have them higher, others lower
+        var top = y - height / 2 + (isAmoled ? -1 : 1);
         if (isRound(transport)) {
-            dc.fillRoundedRectangle(x, y - height / 2, badgeWidth, height, height / 2);
+            dc.fillRoundedRectangle(x, top, badgeWidth, height, height / 2);
         } else {
-            dc.fillRectangle(x, y - height / 2, badgeWidth, height);
+            dc.fillRectangle(x, top, badgeWidth, height);
         }
         dc.setColor(line.equals("U4") ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + badgeWidth / 2, y, font, line, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
