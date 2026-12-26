@@ -2,8 +2,10 @@
 
 Live public transport departures around you, for Garmin watches:
 
-- Forerunner 255, 255 Music, 255S, 255S Music
-- Venu 3, 3S, 4 (41 and 45 mm)
+- Forerunner 165, 170, 255, 265, 570, 955, 965 and 970, with their S and Music versions
+- fēnix 7, 7 Pro, 8, 8 Pro and E, in all sizes
+- epix (Gen 2) and epix Pro
+- Venu 2, 3 and 4, with their S and Plus versions
 - vívoactive 5 and 6
 
 Data sources:
