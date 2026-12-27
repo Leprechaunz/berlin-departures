@@ -1,7 +1,6 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Asks which side of the stop to save
 module PlatformMenu {
     function create(departures as Array<Departure>) as Menu2 {
         var menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Favorites)});

@@ -1,12 +1,11 @@
 import Toybox.Lang;
 
-// One row of the stop screen: a line, where it goes and when it leaves
 class Direction {
     var line as String;
     var transport as Transport;
     var name as String;
     var platform as String;
-    var times as Array<Number> = [] as Array<Number>; // sorted, empty if everything is cancelled
+    var times as Array<Number> = [] as Array<Number>; // empty if cancelled
 
     function initialize(departure as Departure) {
         line = departure.line;
@@ -40,7 +39,6 @@ class Direction {
 }
 
 module Directions {
-    // The next to leave comes first, but the saved platform is above all others
     function list(departures as Array<Departure>, platform as String?, now as Number) as Array<Direction> {
         var upcoming = Draw.upcoming(departures, now);
         var found = [] as Array<Direction>;

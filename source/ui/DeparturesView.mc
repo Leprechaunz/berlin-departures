@@ -104,7 +104,6 @@ class DeparturesView extends WatchUi.View {
         }
     }
 
-    // Removes a saved stop. Otherwise saves it, after a question if it has several platforms
     function toggleFavorite() as Void {
         var saved = favorite;
         var loaded = departures;
