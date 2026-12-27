@@ -7,7 +7,7 @@ import Toybox.Time;
 (:glance)
 module Transitous {
     const BASE_URL = "https://api.transitous.org/api";
-    const USER_AGENT = "BerlinDepartures/1.2.1 (https://github.com/Leprechaunz/berlin-departures)";
+    const USER_AGENT = "BerlinDepartures/1.3.0 (https://github.com/Leprechaunz/berlin-departures)";
     const ACTIVE_SECONDS = 300;
 
     var activeUntil as Number = 0;
