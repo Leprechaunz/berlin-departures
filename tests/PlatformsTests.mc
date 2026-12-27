@@ -10,21 +10,15 @@ module PlatformFakes {
 
 (:test)
 function testPlatformsAreSorted(logger as Logger) as Boolean {
-    var platforms = Platforms.merge([] as Array<String>, [
+    var platforms = Platforms.known([
         PlatformFakes.departure("M4", "Pos. 14"),
         PlatformFakes.departure("U2", "2"),
         PlatformFakes.departure("M1", "Pos. 7"),
         PlatformFakes.departure("12", "Pos. 7"),
+        PlatformFakes.departure("S5", ""),
         PlatformFakes.departure("U2", "1")
     ]);
     Assert.equal(platforms.toString(), ["1", "2", "Pos. 7", "Pos. 14"].toString());
-    return true;
-}
-
-(:test)
-function testPlatformsStayKnown(logger as Logger) as Boolean {
-    var platforms = Platforms.merge(["1", "Pos. 7"], [PlatformFakes.departure("U2", "2")]);
-    Assert.equal(platforms.toString(), ["1", "2", "Pos. 7"].toString());
     return true;
 }
 

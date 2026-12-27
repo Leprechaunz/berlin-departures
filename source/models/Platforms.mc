@@ -1,14 +1,14 @@
 import Toybox.Lang;
 
-// A platform is nearly always one direction, so each one gets its own page
+// A platform is nearly always one direction, so a favorite can be saved with one
 (:glance)
 module Platforms {
-    // Known platforms stay, so pages do not jump when new departures arrive
-    function merge(known as Array<String>, departures as Array<Departure>) as Array<String> {
-        var result = known.slice(0, null);
+    (:typecheck(disableGlanceCheck))
+    function known(departures as Array<Departure>) as Array<String> {
+        var result = [] as Array<String>;
         for (var i = 0; i < departures.size(); i++) {
             var platform = departures[i].platform;
-            if (result.indexOf(platform) < 0) {
+            if (platform.length() > 0 && result.indexOf(platform) < 0) {
                 result = insert(result, platform);
             }
         }
@@ -34,7 +34,7 @@ module Platforms {
         return result.size() == 0 && fromBackup ? on("", departures) : result;
     }
 
-    // "1 (U2)" -> "Track 1", the line is on the page anyway. "Pos. 7" stays
+    // "1 (U2)" -> "Track 1", the line is shown anyway. "Pos. 7" stays
     (:typecheck(disableGlanceCheck))
     function label(platform as String) as String {
         if (platform.length() == 0 || platform.find("Pos") != null) {

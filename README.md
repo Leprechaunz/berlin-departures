@@ -20,8 +20,9 @@ This is a private, non-commercial project. It is not affiliated with BVG, VBB or
 ## Buttons
 
 - Stop lists: UP and DOWN move, START opens
-- Departures: each platform has its own page, UP and DOWN turn pages, START reloads, holding UP saves the stop with this platform, or removes it
+- Departures: one row for each line and direction, with the next two times. UP and DOWN turn pages, START reloads
 - Nearby stops start with the last known position, or with the centre of Berlin if there is none. GPS runs in the background and the list follows it
+- Holding UP saves the stop, or removes it. At a stop with several platforms you choose one or all directions; the saved platform comes first in the list
 - Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
 - The glance shows the next departures from the saved platform of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
 - With at least one saved stop the app starts with the favorites

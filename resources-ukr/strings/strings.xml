@@ -18,6 +18,7 @@
     <string id="SaveHint">UP довго: збер.</string>
     <string id="SaveHintTouch">Тримати: збер.</string>
     <string id="Track">Колія</string>
+    <string id="AllDirections">Усі напрямки</string>
     <string id="Saved">Збережено</string>
     <string id="Removed">Видалено</string>
     <string id="Now" scope="glance">зараз</string>

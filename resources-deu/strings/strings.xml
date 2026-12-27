@@ -18,6 +18,7 @@
     <string id="SaveHint">UP halten: merken</string>
     <string id="SaveHintTouch">Halten: merken</string>
     <string id="Track">Gleis</string>
+    <string id="AllDirections">Alle Richtungen</string>
     <string id="Saved">Gespeichert</string>
     <string id="Removed">Entfernt</string>
     <string id="Now" scope="glance">jetzt</string>
