@@ -155,8 +155,7 @@ class StopsDelegate extends WatchUi.Menu2InputDelegate {
         if (stop instanceof Lang.String) {
             menu.searchGps();
         } else {
-            var view = new DeparturesView(stop as Stop);
-            WatchUi.pushView(view, new DeparturesDelegate(view), WatchUi.SLIDE_LEFT);
+            new DeparturesView(stop as Stop).open();
         }
     }
 }

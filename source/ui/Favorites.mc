@@ -106,10 +106,10 @@ class FavoritesDelegate extends WatchUi.Menu2InputDelegate {
         var stop = item.getId();
         if (stop instanceof Lang.String) {
             var view = new LocateView(locator);
-            WatchUi.pushView(view, new LocateDelegate(view), WatchUi.SLIDE_LEFT);
+            WatchUi.pushView(view.progress(), view.progressDelegate(), WatchUi.SLIDE_LEFT);
+            view.loadStops();
         } else {
-            var view = new DeparturesView(stop as Stop);
-            WatchUi.pushView(view, new DeparturesDelegate(view), WatchUi.SLIDE_LEFT);
+            new DeparturesView(stop as Stop).open();
         }
     }
 }

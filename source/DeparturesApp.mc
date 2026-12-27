@@ -18,7 +18,8 @@ class DeparturesApp extends Application.AppBase {
             return [Favorites.createMenu(), new FavoritesDelegate(locator)];
         }
         var view = new LocateView(locator);
-        return [view, new LocateDelegate(view)];
+        view.loadStops();
+        return [view.progress(), view.progressDelegate()];
     }
 
     function getGlanceView() as [GlanceView] or [GlanceView, GlanceViewDelegate] or Null {

@@ -17,6 +17,8 @@ class DeparturesView extends WatchUi.View {
     private var page as Number = 0;
     private var favorite as Stop?;
     private var showHint as Boolean;
+    private var isWaiting as Boolean = false;
+    private var isLoading as Boolean = false;
     private var loader as DeparturesLoader;
     private var timer as Timer.Timer;
 
@@ -30,15 +32,42 @@ class DeparturesView extends WatchUi.View {
         timer = new Timer.Timer();
     }
 
-    function onShow() as Void {
+    function open() as Void {
+        isWaiting = true;
+        WatchUi.pushView(new WatchUi.ProgressBar(Format.text(Rez.Strings.Loading), null),
+            new LoadingDelegate(method(:cancel)), WatchUi.SLIDE_LEFT);
+        startLoading();
+    }
+
+    function cancel() as Void {
+        isWaiting = false;
+        isLoading = false;
+        loader.cancel();
+    }
+
+    private function startLoading() as Void {
+        isLoading = true;
         loader.start(method(:show), method(:fail));
+    }
+
+    private function closeProgress() as Void {
+        if (isWaiting) {
+            isWaiting = false;
+            WatchUi.switchToView(self, new DeparturesDelegate(self), WatchUi.SLIDE_IMMEDIATE);
+        }
+    }
+
+    function onShow() as Void {
+        if (!isLoading) {
+            startLoading();
+        }
         WatchUi.requestUpdate();
         timer.start(method(:load), REFRESH_MS, true);
     }
 
     function onHide() as Void {
         timer.stop();
-        loader.cancel();
+        cancel();
     }
 
     function load() as Void {
@@ -51,11 +80,13 @@ class DeparturesView extends WatchUi.View {
         self.fromBackup = fromBackup;
         Board.remember(stop, departures, fromBackup);
         error = null;
+        closeProgress();
         WatchUi.requestUpdate();
     }
 
     function fail(message as String) as Void {
         error = message;
+        closeProgress();
         WatchUi.requestUpdate();
     }
 
@@ -85,7 +116,7 @@ class DeparturesView extends WatchUi.View {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         if (shown.size() == 0 && error == null) {
             dc.drawText(cx, height / 2, Graphics.FONT_SMALL,
-                Format.text(departures == null ? Rez.Strings.Loading : Rez.Strings.NoDepartures), center);
+                Format.text(Rez.Strings.NoDepartures), center);
         }
         if (error != null) {
             dc.setColor(Graphics.COLOR_ORANGE, Graphics.COLOR_TRANSPARENT);
