@@ -52,6 +52,7 @@
         <iq:languages>
             <iq:language>deu</iq:language>
             <iq:language>eng</iq:language>
+            <iq:language>fra</iq:language>
             <iq:language>rus</iq:language>
             <iq:language>ukr</iq:language>
         </iq:languages>

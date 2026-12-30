@@ -30,7 +30,7 @@ This is a private, non-commercial project. It is not affiliated with BVG, VBB or
 
 ## Languages
 
-The app follows the language of the watch: English, German, Russian or Ukrainian. The texts are in
+The app follows the language of the watch: English, French, German, Russian or Ukrainian. The texts are in
 the `resources*` folders.
 
 ## Privacy

@@ -30,7 +30,7 @@ A Garmin Connect IQ watch app in Monkey C. The [README](README.md) has the code 
 
 ## Texts
 
-New texts go into all four languages: `resources`, `resources-deu`, `resources-rus`, `resources-ukr`.
+New texts go into all five languages: `resources`, `resources-deu`, `resources-fra`, `resources-rus`, `resources-ukr`.
 
 ## Git
 

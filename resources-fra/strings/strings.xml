@@ -1,0 +1,40 @@
+<strings>
+    <string id="FindingGps">Recherche GPS...</string>
+    <string id="Berlin">Berlin, GPS...</string>
+    <string id="LoadingStops">Recherche...</string>
+    <string id="RetryHint">START : réessayer</string>
+    <string id="RetryHintTouch">Toucher : réessayer</string>
+    <string id="NoStops" scope="glance">Aucun arrêt proche</string>
+    <string id="Stops">Arrêts</string>
+    <string id="UpdatePosition">Actualiser position</string>
+    <string id="PositionAge">GPS il y a $1$</string>
+    <string id="Hours">h</string>
+    <string id="Days">j</string>
+    <string id="DataSource">Données : transitous.org/sources</string>
+    <string id="Favorites">Favoris</string>
+    <string id="NearbyStops">À proximité</string>
+    <string id="Loading" scope="glance">Chargement...</string>
+    <string id="NoDepartures" scope="glance">Aucun départ</string>
+    <string id="SaveHint">UP long : garder</string>
+    <string id="SaveHintTouch">Appui long : garder</string>
+    <string id="Track">Voie</string>
+    <string id="AllDirections">Toutes directions</string>
+    <string id="Saved">Enregistré</string>
+    <string id="Removed">Supprimé</string>
+    <string id="Now" scope="glance">imm.</string>
+    <string id="Minutes" scope="glance">min</string>
+    <string id="Meters" scope="glance">m</string>
+    <string id="NoPhone" scope="glance">Pas de téléphone</string>
+    <string id="ServiceDown" scope="glance">Service en panne</string>
+    <string id="Error" scope="glance">Erreur</string>
+    <string id="Transport">Transports</string>
+    <string id="AllTransport">Tous</string>
+    <string id="Subway">U-Bahn</string>
+    <string id="Suburban">S-Bahn</string>
+    <string id="Tram">Tram</string>
+    <string id="Bus">Bus</string>
+    <string id="Trains">Trains</string>
+    <string id="Ferry">Ferry</string>
+    <string id="KeepOne">Gardez-en un</string>
+    <string id="FilterOn">Filtre actif</string>
+</strings>
