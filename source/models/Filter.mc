@@ -5,7 +5,7 @@ import Toybox.Lang;
 module Filter {
     const KEY = "hidden";
     const CHOICES = [TRANSPORT_SUBWAY, TRANSPORT_SUBURBAN, TRANSPORT_TRAM, TRANSPORT_BUS,
-        TRANSPORT_REGIONAL, TRANSPORT_FERRY] as Array<Transport>;
+        TRANSPORT_REGIONAL, TRANSPORT_EXPRESS, TRANSPORT_FERRY] as Array<Transport>;
 
     function excluded() as Array<Transport> {
         var saved = Application.Storage.getValue(KEY) as Array<Transport>?;

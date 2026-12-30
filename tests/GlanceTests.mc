@@ -149,6 +149,7 @@ function testBoardKeepsSavedPlatform(logger as Logger) as Boolean {
 
 (:test)
 function testGlanceSearchesPlatform(logger as Logger) as Boolean {
+    var excluded = FilterFakes.hide([] as Array<Transport>);
     var client = new FakeClient();
     var screen = new FakeScreen();
     var loader = new DeparturesLoader(client, new Stop("900100003", "Alexanderplatz", null, 52.5215, 13.4113));
@@ -165,6 +166,7 @@ function testGlanceSearchesPlatform(logger as Logger) as Boolean {
     client.answer(200, Fakes.bvgPart(12, 8));
     Assert.equal(screen.calls, 1);
     Assert.equal(client.urls.size(), 4);
+    FilterFakes.hide(excluded);
     return true;
 }
 

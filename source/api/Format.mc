@@ -54,6 +54,11 @@ module Format {
             case "regional_rail":
             case "regional_fast_rail":
                 return TRANSPORT_REGIONAL;
+            case "express":
+            case "highspeed_rail":
+            case "long_distance":
+            case "night_rail":
+                return TRANSPORT_EXPRESS;
             case "ferry":
                 return TRANSPORT_FERRY;
             default:

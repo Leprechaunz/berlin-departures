@@ -33,7 +33,8 @@
     <string id="Suburban">S-Bahn</string>
     <string id="Tram">Трамвай</string>
     <string id="Bus">Автобус</string>
-    <string id="Trains">Поїзди</string>
+    <string id="Regional">Регіональні</string>
+    <string id="Express">ICE/IC</string>
     <string id="Ferry">Пором</string>
     <string id="KeepOne">Потрібен хоча б один</string>
     <string id="FilterOn">Фільтр увімкнено</string>

@@ -35,7 +35,7 @@ function testFilterAtBvg(logger as Logger) as Boolean {
     Fakes.startDepartures(client, new FakeScreen(), "900100003");
     Assert.equal(client.params["bus"], "false");
     Assert.equal(client.params["regional"], "false");
-    Assert.equal(client.params["express"], "false");
+    Test.assert(!client.params.hasKey("express"));
     Test.assert(!client.params.hasKey("tram"));
     FilterFakes.hide(before);
     return true;
@@ -43,10 +43,15 @@ function testFilterAtBvg(logger as Logger) as Boolean {
 
 (:test)
 function testFilterAtBackup(logger as Logger) as Boolean {
-    var before = FilterFakes.hide([TRANSPORT_SUBURBAN, TRANSPORT_BUS, TRANSPORT_REGIONAL, TRANSPORT_FERRY] as Array<Transport>);
+    var before = FilterFakes.hide([TRANSPORT_SUBURBAN, TRANSPORT_BUS, TRANSPORT_REGIONAL, TRANSPORT_FERRY,
+        TRANSPORT_EXPRESS] as Array<Transport>);
     var client = new FakeClient();
     Fakes.startDepartures(client, new FakeScreen(), null);
     Assert.equal(client.params["mode"], "SUBWAY,TRAM");
+    FilterFakes.hide([TRANSPORT_SUBWAY, TRANSPORT_SUBURBAN, TRANSPORT_TRAM, TRANSPORT_BUS, TRANSPORT_REGIONAL,
+        TRANSPORT_FERRY] as Array<Transport>);
+    Fakes.startDepartures(client, new FakeScreen(), null);
+    Assert.equal(client.params["mode"], "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL");
     FilterFakes.hide([] as Array<Transport>);
     Fakes.startDepartures(client, new FakeScreen(), null);
     Test.assert(!client.params.hasKey("mode"));

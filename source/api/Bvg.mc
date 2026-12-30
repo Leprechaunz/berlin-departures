@@ -74,7 +74,9 @@ module Bvg {
             case TRANSPORT_FERRY:
                 return ["ferry"];
             case TRANSPORT_REGIONAL:
-                return ["regional", "express"];
+                return ["regional"];
+            case TRANSPORT_EXPRESS:
+                return ["express"];
             default:
                 return [] as Array<String>;
         }

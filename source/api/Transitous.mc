@@ -80,8 +80,10 @@ module Transitous {
                 return "BUS";
             case TRANSPORT_FERRY:
                 return "FERRY";
+            case TRANSPORT_REGIONAL:
+                return "REGIONAL_RAIL,REGIONAL_FAST_RAIL";
             default:
-                return "REGIONAL_RAIL,REGIONAL_FAST_RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL";
+                return "HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL";
         }
     }
 

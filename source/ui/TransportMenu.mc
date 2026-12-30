@@ -41,8 +41,10 @@ module TransportMenu {
                 return Format.text(Rez.Strings.Bus);
             case TRANSPORT_FERRY:
                 return Format.text(Rez.Strings.Ferry);
+            case TRANSPORT_REGIONAL:
+                return Format.text(Rez.Strings.Regional);
             default:
-                return Format.text(Rez.Strings.Trains);
+                return Format.text(Rez.Strings.Express);
         }
     }
 }

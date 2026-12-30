@@ -37,7 +37,8 @@ function testTransport(logger as Logger) as Boolean {
     Assert.equal(Format.transport("regional"), TRANSPORT_REGIONAL);
     Assert.equal(Format.transport("REGIONAL_RAIL"), TRANSPORT_REGIONAL);
     Assert.equal(Format.transport("FERRY"), TRANSPORT_FERRY);
-    Assert.equal(Format.transport("express"), TRANSPORT_OTHER);
+    Assert.equal(Format.transport("express"), TRANSPORT_EXPRESS);
+    Assert.equal(Format.transport("HIGHSPEED_RAIL"), TRANSPORT_EXPRESS);
     Assert.equal(Format.transport(""), TRANSPORT_OTHER);
     return true;
 }

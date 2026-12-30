@@ -1,3 +1,4 @@
+// The numbers are saved on the watch: add new values only at the end
 (:glance)
 enum Transport {
     TRANSPORT_BUS,
@@ -6,5 +7,6 @@ enum Transport {
     TRANSPORT_SUBWAY,
     TRANSPORT_SUBURBAN,
     TRANSPORT_REGIONAL,
-    TRANSPORT_FERRY
+    TRANSPORT_FERRY,
+    TRANSPORT_EXPRESS
 }

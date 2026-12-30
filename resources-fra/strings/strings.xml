@@ -33,7 +33,8 @@
     <string id="Suburban">S-Bahn</string>
     <string id="Tram">Tram</string>
     <string id="Bus">Bus</string>
-    <string id="Trains">Trains</string>
+    <string id="Regional">Régional</string>
+    <string id="Express">ICE/IC</string>
     <string id="Ferry">Ferry</string>
     <string id="KeepOne">Gardez-en un</string>
     <string id="FilterOn">Filtre actif</string>
