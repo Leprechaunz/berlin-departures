@@ -123,18 +123,19 @@ class DeparturesView extends WatchUi.View {
             dc.drawText(cx, shown.size() == 0 ? height / 2 : height * 87 / 100,
                 Graphics.FONT_XTINY, error, center);
         } else {
-            var footer = fromBackup ? "Transitous" : "";
-            if (pages > 1) {
-                footer += (fromBackup ? "  " : "") + (page + 1) + "/" + pages;
-            }
-            if (showHint && !fromBackup && page == 0) {
+            var footer = null as String?;
+            if (showHint && page == 0) {
                 footer = Format.text(Input.hasUpButton() ? Rez.Strings.SaveHint : Rez.Strings.SaveHintTouch);
             }
             if (shown.size() == 0 && Filter.isActive()) {
                 footer = Format.text(Rez.Strings.FilterOn);
             }
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, height * 87 / 100, Graphics.FONT_XTINY, footer, center);
+            if (footer != null) {
+                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+                dc.drawText(cx, height * 87 / 100, Graphics.FONT_XTINY, footer, center);
+            } else if (pages > 1) {
+                PageDots.draw(dc, height * 87 / 100, page, pages);
+            }
         }
     }
 
