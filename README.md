@@ -4,14 +4,19 @@
 
 Live public transport departures around you, for Garmin watches:
 
-- Forerunner 55, 70, 165, 170, 245, 255, 265, 570, 945, 955, 965 and 970, with their S and Music versions
-- fēnix 6 Pro, 7, 7 Pro, 8, 8 Pro, 9, 9 Pro and E, in all sizes
-- Enduro 3 and 4
+- Forerunner 55, 70, 165, 170, 245, 255, 265, 570, 745, 945, 955, 965 and 970, with their S and Music versions
+- fēnix 6, 6 Pro, 7, 7 Pro, 8, 8 Pro, 9, 9 Pro and E, in all sizes
+- Enduro 1, 3 and 4
 - epix (Gen 2) and epix Pro
-- Venu 2, 3 and 4, with their S and Plus versions
-- vívoactive 5 and 6
+- Venu, Venu 2, 3 and 4, with their S and Plus versions
+- Venu Sq, Sq 2 and X1
+- vívoactive 4, 4S, 5 and 6
 - Instinct 3 AMOLED
-- MARQ (Gen 2 and Gen 3)
+- MARQ (Gen 1, 2 and 3)
+- Approach S50, S70 and S72
+- Descent G2, Mk2 and Mk3
+- D2 Air, Air X10, Mach 1 and Mach 2
+- Legacy Hero and Legacy Saga
 
 Data sources:
 
@@ -27,7 +32,7 @@ This is a private, non-commercial project. It is not affiliated with BVG, VBB or
 - Nearby stops start with the last known position, or with the centre of Berlin if there is none. GPS runs in the background and the list follows it
 - Holding UP saves the stop, or removes it. At a stop with several platforms you choose one or all directions; the saved platform comes first in the list
 - Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
-- The glance (not on Forerunner 55, 245, 945 and fēnix 6 Pro) shows the next departures from the saved platform of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
+- The glance (only on watches with Connect IQ 4.0 or newer) shows the next departures from the saved platform of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
 - With at least one saved stop the app starts with the favorites
 - "Transport" at the end of the lists hides kinds of transport, at all stops and in the glance
 

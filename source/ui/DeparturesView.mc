@@ -1,6 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
+import Toybox.System;
 import Toybox.Time;
 import Toybox.Timer;
 import Toybox.WatchUi;
@@ -216,6 +217,9 @@ class DeparturesView extends WatchUi.View {
 
     private function halfWidth(dc as Dc, y as Number) as Number {
         var r = dc.getWidth() / 2;
+        if (System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_RECTANGLE) {
+            return r - r / 16;
+        }
         var edge = (y > r ? y - r : r - y) + r / 13;
         return Math.sqrt(r * r - edge * edge).toNumber() - r / 32;
     }

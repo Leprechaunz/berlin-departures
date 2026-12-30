@@ -7,3 +7,4 @@ round-454x454.resourcePath = $(round-454x454.resourcePath);resources-large-icon
 round-360x360.resourcePath = $(round-360x360.resourcePath);resources-large-icon
 round-416x416.resourcePath = $(round-416x416.resourcePath);resources-large-icon
 round-466x466.resourcePath = $(round-466x466.resourcePath);resources-large-icon
+rectangle-448x486.resourcePath = $(rectangle-448x486.resourcePath);resources-large-icon
