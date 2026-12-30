@@ -4,11 +4,14 @@
 
 Live public transport departures around you, for Garmin watches:
 
-- Forerunner 165, 170, 255, 265, 570, 955, 965 and 970, with their S and Music versions
-- fēnix 7, 7 Pro, 8, 8 Pro and E, in all sizes
+- Forerunner 70, 165, 170, 255, 265, 570, 955, 965 and 970, with their S and Music versions
+- fēnix 7, 7 Pro, 8, 8 Pro, 9, 9 Pro and E, in all sizes
+- Enduro 3 and 4
 - epix (Gen 2) and epix Pro
 - Venu 2, 3 and 4, with their S and Plus versions
 - vívoactive 5 and 6
+- Instinct 3 AMOLED
+- MARQ (Gen 2 and Gen 3)
 
 Data sources:
 
