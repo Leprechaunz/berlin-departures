@@ -2,6 +2,8 @@
 
 # Berlin Departures
 
+**[Install from the Garmin Connect IQ Store](https://apps.garmin.com/apps/bf817b64-61b3-4d36-8eee-39dfb285954a)**
+
 Live public transport departures around you, for Garmin watches:
 
 - Forerunner 55, 70, 165, 170, 245, 255, 265, 570, 745, 945, 955, 965 and 970, with their S and Music versions
