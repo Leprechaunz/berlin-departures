@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 
 module TransportMenu {
     function create() as Menu2 {
-        var menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Transport)});
+        var menu = new WatchUi.Menu2({:title => MenuTitle.create(Format.text(Rez.Strings.Transport))});
         var shown = Filter.shown();
         for (var i = 0; i < Filter.CHOICES.size(); i++) {
             var transport = Filter.CHOICES[i];

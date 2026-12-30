@@ -85,6 +85,43 @@ module LineBadge {
         }
     }
 
+    (:notFr55)
+    function screenColor(color as Number) as Number {
+        return color;
+    }
+
+    // Forerunner 55 has 8 colours: dark green would become black and purple red
+    (:fr55)
+    function screenColor(color as Number) as Number {
+        switch (color) {
+            case 0x005500:
+            case 0x55AA00:
+            case 0x00AA55:
+                return 0x00FF00;
+            case 0x55AAFF:
+                return 0x00FFFF;
+            case 0xAAAA55:
+                return 0xFFFF00;
+            case 0xAA0055:
+                return 0xFF00FF;
+            case 0x550000:
+                return 0xFF0000;
+            default:
+                return color;
+        }
+    }
+
+    function textColor(line as String, background as Number) as Number {
+        switch (background) {
+            case 0x00FF00:
+            case 0x00FFFF:
+            case 0xFFFF00:
+                return Graphics.COLOR_BLACK;
+            default:
+                return line.equals("U4") ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE;
+        }
+    }
+
     function isRound(transport as Transport) as Boolean {
         return transport == TRANSPORT_SUBURBAN || transport == TRANSPORT_BUS || transport == TRANSPORT_FERRY;
     }
@@ -102,7 +139,8 @@ module LineBadge {
         var pair = colors(line, transport);
         // Only AMOLED screens need burn-in protection
         var isAmoled = System.getDeviceSettings().requiresBurnInProtection;
-        dc.setColor(isAmoled ? pair[0] : pair[1], Graphics.COLOR_TRANSPARENT);
+        var background = isAmoled ? pair[0] : screenColor(pair[1]);
+        dc.setColor(background, Graphics.COLOR_TRANSPARENT);
         // Digits are not in the middle of a font: AMOLED fonts have them higher, others lower
         var top = y - height / 2 + (isAmoled ? -1 : 1);
         if (isRound(transport)) {
@@ -110,7 +148,7 @@ module LineBadge {
         } else {
             dc.fillRectangle(x, top, badgeWidth, height);
         }
-        dc.setColor(line.equals("U4") ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(textColor(line, background), Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + badgeWidth / 2, y, font, line, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         return badgeWidth;
     }

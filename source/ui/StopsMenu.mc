@@ -42,7 +42,7 @@ class StopsMenu extends WatchUi.Menu2 {
     function searchGps() as Void {
         asked = true;
         locator.start();
-        setTitle(Format.text(Rez.Strings.FindingGps));
+        setTitle(MenuTitle.create(Format.text(Rez.Strings.FindingGps)));
         setStatus(Format.text(Rez.Strings.FindingGps));
     }
 
@@ -91,7 +91,7 @@ class StopsMenu extends WatchUi.Menu2 {
     function onError(message as String) as Void {
         loader = null;
         asked = false;
-        setTitle(message);
+        setTitle(MenuTitle.create(message));
         setStatus(message);
     }
 
@@ -125,11 +125,11 @@ class StopsMenu extends WatchUi.Menu2 {
 
     private function updateTitle() as Void {
         if (place.time == 0) {
-            setTitle(Format.text(Rez.Strings.Berlin));
+            setTitle(MenuTitle.create(Format.text(Rez.Strings.Berlin)));
         } else if (locator.isOld(place)) {
-            setTitle(Format.age(Time.now().value() - place.time));
+            setTitle(MenuTitle.create(Format.age(Time.now().value() - place.time)));
         } else {
-            setTitle(Format.text(Rez.Strings.Stops));
+            setTitle(MenuTitle.create(Format.text(Rez.Strings.Stops)));
         }
         WatchUi.requestUpdate();
     }

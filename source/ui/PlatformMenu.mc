@@ -3,7 +3,7 @@ import Toybox.WatchUi;
 
 module PlatformMenu {
     function create(departures as Array<Departure>) as Menu2 {
-        var menu = new WatchUi.Menu2({:title => Format.text(Rez.Strings.Favorites)});
+        var menu = new WatchUi.Menu2({:title => MenuTitle.create(Format.text(Rez.Strings.Favorites))});
         menu.addItem(new WatchUi.MenuItem(Format.text(Rez.Strings.AllDirections), null, null, {}));
         var platforms = Platforms.known(departures);
         for (var i = 0; i < platforms.size(); i++) {

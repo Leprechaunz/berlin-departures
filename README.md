@@ -4,8 +4,8 @@
 
 Live public transport departures around you, for Garmin watches:
 
-- Forerunner 70, 165, 170, 255, 265, 570, 955, 965 and 970, with their S and Music versions
-- fēnix 7, 7 Pro, 8, 8 Pro, 9, 9 Pro and E, in all sizes
+- Forerunner 55, 70, 165, 170, 245, 255, 265, 570, 945, 955, 965 and 970, with their S and Music versions
+- fēnix 6 Pro, 7, 7 Pro, 8, 8 Pro, 9, 9 Pro and E, in all sizes
 - Enduro 3 and 4
 - epix (Gen 2) and epix Pro
 - Venu 2, 3 and 4, with their S and Plus versions
@@ -27,7 +27,7 @@ This is a private, non-commercial project. It is not affiliated with BVG, VBB or
 - Nearby stops start with the last known position, or with the centre of Berlin if there is none. GPS runs in the background and the list follows it
 - Holding UP saves the stop, or removes it. At a stop with several platforms you choose one or all directions; the saved platform comes first in the list
 - Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
-- The glance shows the next departures from the saved platform of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
+- The glance (not on Forerunner 55, 245, 945 and fēnix 6 Pro) shows the next departures from the saved platform of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
 - With at least one saved stop the app starts with the favorites
 - "Transport" at the end of the lists hides kinds of transport, at all stops and in the glance
 

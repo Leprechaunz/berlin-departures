@@ -54,6 +54,17 @@ module Platforms {
 
     // Shorter names first, so that "Pos. 7" comes before "Pos. 14"
     function isBefore(a as String, b as String) as Boolean {
-        return a.length() != b.length() ? a.length() < b.length() : a.compareTo(b) < 0;
+        if (a.length() != b.length()) {
+            return a.length() < b.length();
+        }
+        // Forerunner 55, 245, 945 and fēnix 6 have no String.compareTo
+        var charsA = a.toCharArray();
+        var charsB = b.toCharArray();
+        for (var i = 0; i < charsA.size(); i++) {
+            if (charsA[i] != charsB[i]) {
+                return charsA[i].toNumber() < charsB[i].toNumber();
+            }
+        }
+        return false;
     }
 }

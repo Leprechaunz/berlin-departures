@@ -1,5 +1,7 @@
 project.manifest = manifest.xml
 base.sourcePath = source;tests
+base.excludeAnnotations = fr55
+fr55.excludeAnnotations = notFr55
 round-390x390.resourcePath = $(round-390x390.resourcePath);resources-large-icon
 round-454x454.resourcePath = $(round-454x454.resourcePath);resources-large-icon
 round-360x360.resourcePath = $(round-360x360.resourcePath);resources-large-icon
