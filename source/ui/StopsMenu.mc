@@ -105,7 +105,8 @@ class StopsMenu extends WatchUi.Menu2 {
         }
         addItem(new WatchUi.MenuItem(Format.text(Rez.Strings.UpdatePosition),
             sourceNote(), "refresh", {}));
-        count = stops.size() + 1;
+        addItem(Favorites.transportItem());
+        count = stops.size() + 2;
         updateTitle();
     }
 
@@ -115,7 +116,7 @@ class StopsMenu extends WatchUi.Menu2 {
 
     // The text under "Update position": the title is out of sight at the end of the list
     private function setStatus(text as String?) as Void {
-        var item = getItem(count - 1);
+        var item = getItem(count - 2);
         if (item != null) {
             item.setSubLabel(text);
         }
@@ -152,7 +153,9 @@ class StopsDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var stop = item.getId();
-        if (stop instanceof Lang.String) {
+        if ("transport".equals(stop)) {
+            TransportMenu.open(item);
+        } else if (stop instanceof Lang.String) {
             menu.searchGps();
         } else {
             new DeparturesView(stop as Stop).open();

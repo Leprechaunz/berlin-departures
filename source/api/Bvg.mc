@@ -3,6 +3,7 @@ import Toybox.Lang;
 (:glance)
 module Bvg {
     const BASE_URL = "https://v6.bvg.transport.rest";
+    const PRODUCT_COUNT = 7;
 
     function request(client as HttpClient, path as String, params as Params, callback as ResponseCallback) as Void {
         params.put("pretty", "false");
@@ -32,7 +33,7 @@ module Bvg {
     }
 
     function requestDepartures(client as HttpClient, stopId as String, results as Number,
-            from as Number?, platform as String?, callback as ResponseCallback) as Void {
+            from as Number?, skipped as Array<String>, callback as ResponseCallback) as Void {
         var params = {
             "duration" => "60",
             "results" => results.toString(),
@@ -41,11 +42,42 @@ module Bvg {
         if (from != null) {
             params.put("when", from.toString());
         }
-        var others = platform != null ? otherProducts(platform) : [] as Array<String>;
-        for (var i = 0; i < others.size(); i++) {
-            params.put(others[i], "false");
+        for (var i = 0; i < skipped.size(); i++) {
+            params.put(skipped[i], "false");
         }
         request(client, "/stops/" + stopId + "/departures", params, callback);
+    }
+
+    function skippedProducts(platform as String?, excluded as Array<Transport>) as Array<String> {
+        var result = platform != null ? otherProducts(platform) : [] as Array<String>;
+        for (var i = 0; i < excluded.size(); i++) {
+            var names = products(excluded[i]);
+            for (var j = 0; j < names.size(); j++) {
+                if (result.indexOf(names[j]) < 0) {
+                    result.add(names[j]);
+                }
+            }
+        }
+        return result;
+    }
+
+    function products(transport as Transport) as Array<String> {
+        switch (transport) {
+            case TRANSPORT_SUBWAY:
+                return ["subway"];
+            case TRANSPORT_SUBURBAN:
+                return ["suburban"];
+            case TRANSPORT_TRAM:
+                return ["tram"];
+            case TRANSPORT_BUS:
+                return ["bus"];
+            case TRANSPORT_FERRY:
+                return ["ferry"];
+            case TRANSPORT_REGIONAL:
+                return ["regional", "express"];
+            default:
+                return [] as Array<String>;
+        }
     }
 
     // What never stops at a platform. "Pos. 7" is on the street, "1 (U2)" is an underground line

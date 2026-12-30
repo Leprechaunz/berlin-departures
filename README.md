@@ -26,6 +26,7 @@ This is a private, non-commercial project. It is not affiliated with BVG, VBB or
 - Watches without UP and DOWN: swipe to turn pages, hold a finger on the departures to save the stop
 - The glance shows the next departures from the saved platform of the first favorite, or of the nearest stop if there are no favorites. Grey times mean that the data is older than two minutes
 - With at least one saved stop the app starts with the favorites
+- "Transport" at the end of the lists hides kinds of transport, at all stops and in the glance
 
 ## Languages
 

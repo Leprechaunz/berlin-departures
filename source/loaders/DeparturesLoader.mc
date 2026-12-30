@@ -63,13 +63,18 @@ class DeparturesLoader {
     }
 
     private function request() as Void {
+        var skipped = Bvg.skippedProducts(platform, Filter.excluded());
+        if (skipped.size() == Bvg.PRODUCT_COUNT) {
+            deliver([] as Array<Departure>, false);
+            return;
+        }
         loading = true;
         var id = stop.id;
         if (id == null || Transitous.isActive()) {
             firstPart = null;
             Transitous.requestDepartures(client, stop, backupResults, null, method(:onBackupDepartures));
         } else {
-            Bvg.requestDepartures(client, id, results, from, platform, method(:onDepartures));
+            Bvg.requestDepartures(client, id, results, from, skipped, method(:onDepartures));
         }
     }
 

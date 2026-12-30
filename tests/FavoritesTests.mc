@@ -40,7 +40,8 @@ function testFavoritesMenuFollowsChanges(logger as Logger) as Boolean {
     Favorites.toggle(a);
     Assert.equal(Fakes.label(menu, 0), "B");
     Assert.equal(Fakes.label(menu, 1), Format.text(Rez.Strings.NearbyStops));
-    Test.assert(menu.getItem(2) == null);
+    Assert.equal((menu.getItem(2) as MenuItem).getId(), "transport");
+    Test.assert(menu.getItem(3) == null);
 
     Favorites.menu = null;
     Favorites.save(before);

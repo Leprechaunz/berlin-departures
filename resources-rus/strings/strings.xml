@@ -27,4 +27,14 @@
     <string id="NoPhone" scope="glance">Нет телефона</string>
     <string id="ServiceDown" scope="glance">Сбой сервиса</string>
     <string id="Error" scope="glance">Ошибка</string>
+    <string id="Transport">Транспорт</string>
+    <string id="AllTransport">Весь</string>
+    <string id="Subway">U-Bahn</string>
+    <string id="Suburban">S-Bahn</string>
+    <string id="Tram">Трамвай</string>
+    <string id="Bus">Автобус</string>
+    <string id="Trains">Поезда</string>
+    <string id="Ferry">Паром</string>
+    <string id="KeepOne">Нужен хотя бы один</string>
+    <string id="FilterOn">Фильтр включён</string>
 </strings>

@@ -28,4 +28,14 @@
     <string id="NoPhone" scope="glance">No phone</string>
     <string id="ServiceDown" scope="glance">Service is down</string>
     <string id="Error" scope="glance">Error</string>
+    <string id="Transport">Transport</string>
+    <string id="AllTransport">All</string>
+    <string id="Subway">U-Bahn</string>
+    <string id="Suburban">S-Bahn</string>
+    <string id="Tram">Tram</string>
+    <string id="Bus">Bus</string>
+    <string id="Trains">Trains</string>
+    <string id="Ferry">Ferry</string>
+    <string id="KeepOne">Keep one on</string>
+    <string id="FilterOn">Filter is on</string>
 </strings>

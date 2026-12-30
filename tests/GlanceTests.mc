@@ -21,6 +21,7 @@ module GlanceFakes {
 
 (:test)
 function testBoardIsSaved(logger as Logger) as Boolean {
+    var excluded = FilterFakes.hide([] as Array<Transport>);
     var before = Application.Storage.getValue(Board.KEY);
     var stop = new Stop("900100003", "Alexanderplatz", null, 52.5215, 13.4113);
     var list = [GlanceFakes.departure("M10", GlanceFakes.NOW), GlanceFakes.departure("M4", null)] as Array<Departure>;
@@ -41,6 +42,7 @@ function testBoardIsSaved(logger as Logger) as Boolean {
     if (before != null) {
         Application.Storage.setValue(Board.KEY, before);
     }
+    FilterFakes.hide(excluded);
     return true;
 }
 
@@ -124,6 +126,7 @@ function testGlanceAsksForLess(logger as Logger) as Boolean {
 
 (:test)
 function testBoardKeepsSavedPlatform(logger as Logger) as Boolean {
+    var excluded = FilterFakes.hide([] as Array<Transport>);
     var favorites = Favorites.load();
     var before = Application.Storage.getValue(Board.KEY);
     var stop = new Stop("900000001", "Home", null, 52.5, 13.4);
@@ -140,6 +143,7 @@ function testBoardKeepsSavedPlatform(logger as Logger) as Boolean {
     if (before != null) {
         Application.Storage.setValue(Board.KEY, before);
     }
+    FilterFakes.hide(excluded);
     return true;
 }
 

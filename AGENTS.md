@@ -11,7 +11,7 @@ A Garmin Connect IQ watch app in Monkey C. The [README](README.md) has the code 
 
 ## Monkey C traps
 
-- `private` does not work in modules, `has` is a reserved word
+- `private` does not work in modules, `has` and `hidden` are reserved words
 - Everything the glance uses needs `(:glance)`. A glance has about 60 KB of memory
 - Build one target at a time: parallel `monkeyc` runs of this project crash
 - Large answers are rejected by the watch, keep them near 10 KB

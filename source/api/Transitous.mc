@@ -54,7 +54,35 @@ module Transitous {
         if (cursor != null) {
             params.put("pageCursor", cursor);
         }
+        if (Filter.isActive()) {
+            params.put("mode", modes(Filter.shown()));
+        }
         request(client, "/v5/stoptimes", params, callback);
+    }
+
+    function modes(shown as Array<Transport>) as String {
+        var result = "";
+        for (var i = 0; i < shown.size(); i++) {
+            result += (i > 0 ? "," : "") + mode(shown[i]);
+        }
+        return result;
+    }
+
+    function mode(transport as Transport) as String {
+        switch (transport) {
+            case TRANSPORT_SUBWAY:
+                return "SUBWAY";
+            case TRANSPORT_SUBURBAN:
+                return "SUBURBAN";
+            case TRANSPORT_TRAM:
+                return "TRAM";
+            case TRANSPORT_BUS:
+                return "BUS";
+            case TRANSPORT_FERRY:
+                return "FERRY";
+            default:
+                return "REGIONAL_RAIL,REGIONAL_FAST_RAIL,HIGHSPEED_RAIL,LONG_DISTANCE,NIGHT_RAIL";
+        }
     }
 
     // "de-VBB_de:11000:900078105::1" -> "900078105", the id BVG uses.

@@ -54,7 +54,8 @@ function testStopsFollowThePlace(logger as Logger) as Boolean {
     client.answer(200, [Fakes.bvgStop()]);
     Assert.equal(Fakes.label(menu, 0), "S+U Alexanderplatz Bhf");
     Assert.equal((menu.getItem(1) as MenuItem).getId(), "refresh");
-    Test.assert(menu.getItem(2) == null);
+    Assert.equal((menu.getItem(2) as MenuItem).getId(), "transport");
+    Test.assert(menu.getItem(3) == null);
     menu.onPlace(new Place(52.5216, 13.4113, now));
     Assert.equal(client.urls.size(), 2);
     return true;

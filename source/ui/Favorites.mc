@@ -63,9 +63,10 @@ module Favorites {
         } else {
             list.add(stop);
             if (openMenu != null) {
+                openMenu.deleteItem(list.size());
                 openMenu.deleteItem(list.size() - 1);
                 openMenu.addItem(stopItem(Stop.fromArray(stop.toArray())));
-                openMenu.addItem(nearbyItem());
+                addLastItems(openMenu);
             }
         }
         save(list);
@@ -79,7 +80,7 @@ module Favorites {
         for (var i = 0; i < list.size(); i++) {
             newMenu.addItem(stopItem(list[i]));
         }
-        newMenu.addItem(nearbyItem());
+        addLastItems(newMenu);
         menu = newMenu;
         return newMenu;
     }
@@ -89,8 +90,14 @@ module Favorites {
     }
 
     (:typecheck(disableGlanceCheck))
-    function nearbyItem() as MenuItem {
-        return new WatchUi.MenuItem(Format.text(Rez.Strings.NearbyStops), null, "nearby", {});
+    function addLastItems(menu as Menu2) as Void {
+        menu.addItem(new WatchUi.MenuItem(Format.text(Rez.Strings.NearbyStops), null, "nearby", {}));
+        menu.addItem(transportItem());
+    }
+
+    (:typecheck(disableGlanceCheck))
+    function transportItem() as MenuItem {
+        return new WatchUi.MenuItem(Format.text(Rez.Strings.Transport), TransportMenu.summary(), "transport", {});
     }
 }
 
@@ -104,7 +111,9 @@ class FavoritesDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as MenuItem) as Void {
         var stop = item.getId();
-        if (stop instanceof Lang.String) {
+        if ("transport".equals(stop)) {
+            TransportMenu.open(item);
+        } else if (stop instanceof Lang.String) {
             var view = new LocateView(locator);
             WatchUi.pushView(view.progress(), view.progressDelegate(), WatchUi.SLIDE_LEFT);
             view.loadStops();

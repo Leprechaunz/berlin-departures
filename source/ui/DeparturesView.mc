@@ -130,6 +130,9 @@ class DeparturesView extends WatchUi.View {
             if (showHint && !fromBackup && page == 0) {
                 footer = Format.text(Input.hasUpButton() ? Rez.Strings.SaveHint : Rez.Strings.SaveHintTouch);
             }
+            if (shown.size() == 0 && Filter.isActive()) {
+                footer = Format.text(Rez.Strings.FilterOn);
+            }
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, height * 87 / 100, Graphics.FONT_XTINY, footer, center);
         }

@@ -49,9 +49,12 @@ class Board {
             return null;
         }
         var departures = [] as Array<Departure>;
+        var excluded = Filter.excluded();
         for (var i = 0; i < saved[2].size(); i++) {
             var row = saved[2][i];
-            departures.add(new Departure(row[0], row[1] as Transport, "", row[2], ""));
+            if (excluded.indexOf(row[1] as Transport) < 0) {
+                departures.add(new Departure(row[0], row[1] as Transport, "", row[2], ""));
+            }
         }
         return new Board(Stop.fromArray(saved[1]), departures, saved[0]);
     }
