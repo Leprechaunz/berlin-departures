@@ -122,6 +122,16 @@ module LineBadge {
         }
     }
 
+    (:oldAmoled)
+    const IS_OLD_AMOLED = true;
+    (:notOldAmoled)
+    const IS_OLD_AMOLED = false;
+
+    // Measured from the top of the text. Bitmap fonts are drawn one pixel lower than scalable ones
+    function digitsMiddle(ascent as Number, hasBitmapFont as Boolean) as Number {
+        return (ascent * 61 + 50) / 100 + (hasBitmapFont ? 1 : 0);
+    }
+
     function isRound(transport as Transport) as Boolean {
         return transport == TRANSPORT_SUBURBAN || transport == TRANSPORT_BUS || transport == TRANSPORT_FERRY;
     }
@@ -141,8 +151,9 @@ module LineBadge {
         var isAmoled = System.getDeviceSettings().requiresBurnInProtection;
         var background = isAmoled ? pair[0] : screenColor(pair[1]);
         dc.setColor(background, Graphics.COLOR_TRANSPARENT);
-        // Digits are not in the middle of a font: AMOLED fonts have them higher, others lower
-        var top = y - height / 2 + (isAmoled ? -1 : 1);
+        var hasBitmapFont = !isAmoled || IS_OLD_AMOLED;
+        var textTop = y - height / 2;
+        var top = textTop + digitsMiddle(Graphics.getFontAscent(font), hasBitmapFont) - height / 2;
         if (isRound(transport)) {
             dc.fillRoundedRectangle(x, top, badgeWidth, height, height / 2);
         } else {

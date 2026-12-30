@@ -39,3 +39,11 @@ module ColorAssert {
         }
     }
 }
+
+(:test)
+function testBadgeIsAroundTheDigits(logger as Logger) as Boolean {
+    Assert.equal(LineBadge.digitsMiddle(37, false), 23);
+    Assert.equal(LineBadge.digitsMiddle(37, true), 24);
+    Assert.equal(LineBadge.digitsMiddle(23, true), 15);
+    return true;
+}
